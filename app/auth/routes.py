@@ -61,7 +61,7 @@ def login():
             return redirect(url_for("auth.login"))
         user = db.session.scalar(select(User).where(User.username==username))
         if not user:
-            flash("Incorrect", "warning")
+            flash("Incorrect username", "warning")
             return redirect(url_for("auth.register"))
         if not user.check_password(password):
             flash("Incorrect password", "warning")
