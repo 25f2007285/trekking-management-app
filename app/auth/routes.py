@@ -1,6 +1,6 @@
 from flask import request, render_template, redirect, url_for, flash
 from sqlalchemy import select
-from app import login_manager
+from flask_login import login_user
 from app import db
 from app.models import User
 from . import auth
@@ -49,4 +49,23 @@ def register():
 @auth.route("/login", methods=["GET","POST"])
 def login():
     if request.method == "GET":
-        return "Hi"
+        return render_template("auth/login.html")
+    if request.method == "POST":
+        username = request.form.get("username").strip()
+        password = request.form.get("password")
+        if not username:
+            flash("Username should not be empty", "warning")
+            return redirect(url_for("auth.login"))
+        if not password:
+            flash("Password should not be empty", "warning")
+            return redirect(url_for("auth.login"))
+        user = db.session.scalar(select(User).where(User.username==username))
+        if not user:
+            flash("Incorrect", "warning")
+            return redirect(url_for("auth.register"))
+        if not user.check_password(password):
+            flash("Incorrect password", "warning")
+            return redirect(url_for("auth.login"))
+        login_user(user)
+        flash("Logged in", "success")
+        return redirect(url_for("auth.login"))
