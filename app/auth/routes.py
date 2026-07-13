@@ -1,0 +1,52 @@
+from flask import request, render_template, redirect, url_for, flash
+from sqlalchemy import select
+from app import login_manager
+from app import db
+from app.models import User
+from . import auth
+
+@auth.route("/register", methods=["GET","POST"])
+def register():
+    if request.method=="GET":
+        return render_template("auth/register.html")
+    if request.method=="POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        phone_number = request.form.get("phone_number", "").strip()
+        address = request.form.get("address", "").strip()
+        if not username:
+            flash("Username should not be empty", "warning")
+            return redirect(url_for("auth.register"))
+        if not password:
+            flash("Password should not be empty", "warning")
+            return redirect(url_for("auth.register"))
+        if not name:
+            flash("Name should not be empty", "warning")
+            return redirect(url_for("auth.register"))
+        username_exists = db.session.scalar(select(User).where(User.username==username))
+        email_exists = db.session.scalar(select(User).where(User.email==email))
+        if username_exists:
+            flash("Username already in use", "warning")
+            return redirect(url_for("auth.register"))
+        if email_exists:
+            flash("Email already in use", "warning")
+            return redirect(url_for("auth.register"))
+        user = User(username=username,
+                    name=name,
+                    role="trekker",
+                    email=email,
+                    phone_number=phone_number
+                )
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        print(db.session.scalar(select(User).where(User.username==username)))
+        flash("Registered successfully", "success")
+        return redirect(url_for("auth.login"))
+    
+@auth.route("/login", methods=["GET","POST"])
+def login():
+    if request.method == "GET":
+        return "Hi"

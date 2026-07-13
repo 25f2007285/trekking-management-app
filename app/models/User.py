@@ -1,5 +1,5 @@
 from app import db
-
+from app import bcrpyt
 class User(db.Model):
     __tablename__ = 'User'
     id = db.Column(db.Integer, primary_key=True)
@@ -27,3 +27,9 @@ class User(db.Model):
     address = db.relationship("Address")
     bookings = db.relationship("Booking")
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
+
+    def set_password(self, pswd):
+        self.password_hash = bcrpyt.generate_password_hash(pswd).decode("utf-8")
+    
+    def check_password(self, pswd):
+        return bcrpyt.check_password_hash(self.password_hash, pswd)
