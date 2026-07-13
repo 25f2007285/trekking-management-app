@@ -11,7 +11,7 @@ def register():
         return render_template("auth/register.html")
     if request.method=="POST":
         username = request.form.get("username", "").strip()
-        password = request.form.get("password", "").strip()
+        password = request.form.get("password", "")
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip()
         phone_number = request.form.get("phone_number", "").strip()
