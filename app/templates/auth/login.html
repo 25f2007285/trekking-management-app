@@ -1,22 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-</head>
-<body>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for cat, msg in messages %}
-            <p>{{ msg }}</p>
-        {% endfor %}
-    {% endwith %}
-    <form action="" method="POST">
+{% extends 'base.html' %}
+{% block content %}
+<form action="" method="POST">
         <input type="text" name="username" placeholder="Username" required>
         <br>
         <input type="password" name="password" placeholder="Password" required>
         <br>
         <input type="submit" value="Submit">
     </form>
-</body>
-</html>
+{% endblock %}
