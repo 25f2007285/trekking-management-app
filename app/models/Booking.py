@@ -14,4 +14,6 @@ class Booking(db.Model):
             validate_strings=True
         )
     )
+    user = db.relationship("User", back_populates="bookings")
+    trek = db.relationship("Trek")
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)

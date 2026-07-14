@@ -27,7 +27,7 @@ class User(db.Model, UserMixin):
         ))
     blacklisted = db.Column(db.Boolean, default=False)
     address = db.relationship("Address")
-    bookings = db.relationship("Booking")
+    bookings = db.relationship("Booking", back_populates="user")
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
 
     def set_password(self, pswd):
