@@ -1,6 +1,6 @@
 from flask import request, render_template, redirect, url_for, flash
 from sqlalchemy import select
-from flask_login import login_user
+from flask_login import login_user, login_required, logout_user
 from app import db
 from app.models import User
 from . import auth
@@ -68,4 +68,15 @@ def login():
             return redirect(url_for("auth.login"))
         login_user(user)
         flash("Logged in", "success")
-        return redirect(url_for("auth.login"))
+        if user.role == "trekker":
+            return redirect(url_for("trekker.trekker_dashboard"))
+        if user.role == "admin":
+            return redirect(url_for("admin.admin_dashboard"))
+        if user.role == "staff":
+            return redirect(url_for("staff.staff_dashboard"))
+
+@auth.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("auth.login"))

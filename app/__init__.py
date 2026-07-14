@@ -22,6 +22,10 @@ def create_app():
     bcrpyt.init_app(app)
     from .admin import admin
     from .auth import auth
+    from .trekker import trekker
+    from .staff import staff
     app.register_blueprint(admin, url_prefix="/admin")
     app.register_blueprint(auth, url_prefix="/auth")
+    app.register_blueprint(trekker, url_prefix="/trekker")
+    app.register_blueprint(staff, url_prefix="/staff")
     return app
