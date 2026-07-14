@@ -12,6 +12,7 @@
                 <th>Bio</th>
                 <th>Experience</th>
                 <th>Date</th>
+                <th>Actions</th>
             </thead>
             {% for appl in pendings %}
             <tr>
@@ -21,6 +22,9 @@
                 <td>{{appl.bio}}</td>
                 <td>{{appl.yoe}}</td>
                 <td>{{appl.created_at}}</td>
+                <td>
+                    <a href="{{ url_for('admin.staff_detail', profile_id=appl.id) }}">Review</a>
+                </td>
             </tr>
             {% endfor %}
         </table>

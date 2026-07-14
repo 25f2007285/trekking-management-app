@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% include "components/sidebar.html" %}
+{% block content %}
+<div>
+    <a href="{{ url_for('admin.admin_staffs') }}">&larr; Back to staff</a>
+    <h1>Staff application</h1>
+
+    <h2>Applicant info</h2>
+    <p><strong>Name:</strong> {{profile.user.name}}</p>
+    <p><strong>Username:</strong> {{profile.user.username}}</p>
+    <p><strong>Email:</strong> {{profile.user.email}}</p>
+    <p><strong>Phone:</strong> {{profile.user.phone_number}}</p>
+
+    <h2>Application details</h2>
+    <p><strong>Bio:</strong></p>
+    <p>{{profile.bio}}</p>
+    <p><strong>Years of experience:</strong> {{profile.yoe}}</p>
+    <p><strong>Emergency contact:</strong> {{profile.emergency_contact}}</p>
+    <p><strong>Applied on:</strong> {{profile.created_at}}</p>
+
+    <div>
+        <form action="{{ url_for('admin.approve_staff', profile_id=profile.id) }}" method="POST" style="display:inline">
+            <button type="submit">Approve</button>
+        </form>
+        <form action="{{ url_for('admin.reject_staff', profile_id=profile.id) }}" method="POST" style="display:inline">
+            <button type="submit">Reject</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

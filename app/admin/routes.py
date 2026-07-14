@@ -68,6 +68,45 @@ def admin_staffs():
     pendings = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==0)).all()
     return render_template("admin/staffs.html", pendings=pendings, staffs=staffs)
 
+@admin.route("/staff/<int:profile_id>")
+@login_required
+@roles_required(["admin"])
+def staff_detail(profile_id):
+    profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.id == profile_id))
+    if not profile:
+        flash("Staff profile not found", "warning")
+        return redirect(url_for("admin.admin_staffs"))
+    return render_template("admin/staff_detail.html", profile=profile)
+
+@admin.route("/staff/<int:profile_id>/approve", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def approve_staff(profile_id):
+    profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.id == profile_id))
+    if not profile:
+        flash("Staff profile not found", "warning")
+        return redirect(url_for("admin.admin_staffs"))
+    profile.approval_status = True
+    profile.approved_by = current_user.id
+    db.session.commit()
+    flash(f"Approved {profile.user.name} as staff", "success")
+    return redirect(url_for("admin.admin_staffs"))
+
+@admin.route("/staff/<int:profile_id>/reject", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def reject_staff(profile_id):
+    profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.id == profile_id))
+    if not profile:
+        flash("Staff profile not found", "warning")
+        return redirect(url_for("admin.admin_staffs"))
+    user = profile.user
+    user.role = "trekker"
+    db.session.delete(profile)
+    db.session.commit()
+    flash(f"Rejected {user.name}'s staff application", "info")
+    return redirect(url_for("admin.admin_staffs"))
+
 @admin.route("/booking/all")
 @login_required
 @roles_required(["admin"])
