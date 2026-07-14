@@ -31,6 +31,14 @@ def create_trek():
         difficulty = request.form.get("diff", "").strip()
         total_slots = request.form.get("slots", "").strip()
         description = request.form.get("desc", "").strip()
+        start_date = datetime.fromisoformat(start_date)
+        end_date = datetime.fromisoformat(end_date)
+        if start_date < datetime.now():
+            flash("Start date can't be earlier than current time", "error")
+            return redirect(url_for("admin.create_trek"))
+        if start_date > end_date:
+            flash("Start date can't be earlier than end date", "error")
+            return redirect(url_for("admin.create_trek"))
         if not total_slots:
             flash("Mention the total slots", "warning")
             return redirect(url_for("admin.create_trek"))
@@ -47,8 +55,8 @@ def create_trek():
         db.session.add(location)
         db.session.flush()
         trek = Trek(title=title,
-                    start_date=datetime.fromisoformat(start_date),
-                    end_date=datetime.fromisoformat(end_date),
+                    start_date=start_date,
+                    end_date=end_date,
                     difficulty=difficulty,
                     status="pending",
                     total_slots=int(total_slots),
