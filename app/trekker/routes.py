@@ -31,7 +31,7 @@ def list_treks():
 
 @trekker.route("/treks/<int:trek_id>/book", methods=["POST"])
 @login_required
-@roles_required(["trekker"])
+@roles_required(["trekker", "staff"])
 def book_trek(trek_id):
     trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
     if not trek:
@@ -76,7 +76,7 @@ def my_bookings():
 
 @trekker.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
 @login_required
-@roles_required(["trekker"])
+@roles_required(["trekker", "staff"])
 def cancel_booking(booking_id):
     booking = db.session.scalar(
         select(Booking).where(Booking.id == booking_id)
