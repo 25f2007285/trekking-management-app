@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from datetime import datetime
 from sqlalchemy import select, func
 from . import admin
-from app.models import Trek, User, Staff_Profile, Address, Trek_Staff
+from app.models import Trek, User, Staff_Profile, Address, Trek_Staff, Booking
 from app import db
 from app.decorators import roles_required
 
@@ -280,4 +280,39 @@ def unassign_trek_staff(trek_id, user_id):
 @login_required
 @roles_required(["admin"])
 def admin_bookings():
-    return "Admin bookings"
+    bookings = db.session.scalars(
+        select(Booking).order_by(Booking.created_at.desc())
+    ).all()
+    return render_template("admin/bookings.html", bookings=bookings)
+
+@admin.route("/booking/<int:booking_id>/approve", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def approve_booking(booking_id):
+    booking = db.session.scalar(select(Booking).where(Booking.id == booking_id))
+    if not booking:
+        flash("Booking not found", "warning")
+        return redirect(url_for("admin.admin_bookings"))
+    if booking.status != "pending":
+        flash("Booking is not in pending status", "info")
+        return redirect(url_for("admin.admin_bookings"))
+    booking.status = "approved"
+    db.session.commit()
+    flash(f"Approved booking", "success")
+    return redirect(url_for("admin.admin_bookings"))
+
+@admin.route("/booking/<int:booking_id>/complete", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def complete_booking(booking_id):
+    booking = db.session.scalar(select(Booking).where(Booking.id == booking_id))
+    if not booking:
+        flash("Booking not found", "warning")
+        return redirect(url_for("admin.admin_bookings"))
+    if booking.status != "approved":
+        flash("Only approved bookings can be completed", "info")
+        return redirect(url_for("admin.admin_bookings"))
+    booking.status = "completed"
+    db.session.commit()
+    flash(f"Completed booking", "success")
+    return redirect(url_for("admin.admin_bookings"))

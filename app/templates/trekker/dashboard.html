@@ -5,6 +5,12 @@
     <h1>Trekker dashboard</h1>
     <h2>Welcome, {{current_user.name}}</h2>
 </div>
+<div>
+    <h3>Treks</h3>
+    <a href="{{ url_for('trekker.list_treks') }}">Browse available treks</a>
+    <br>
+    <a href="{{ url_for('trekker.my_bookings') }}">My bookings</a>
+</div>
 {% if current_user.role=="trekker" %}
 <a href="{{url_for('auth.staff_application')}}">Become staff</a>
 {% elif current_user.role=="staff" %}

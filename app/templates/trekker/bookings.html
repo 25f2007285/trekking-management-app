@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div>
+    <h1>My Bookings</h1>
+</div>
+<div>
+    <table>
+        <thead>
+            <th>Id</th>
+            <th>Trek</th>
+            <th>Status</th>
+            <th>Difficulty</th>
+            <th>Start date</th>
+            <th>End date</th>
+            <th>Location</th>
+            <th>Booked at</th>
+        </thead>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.id }}</td>
+                <td>{{ booking.trek.title }}</td>
+                <td>{{ booking.status }}</td>
+                <td>{{ booking.trek.difficulty }}</td>
+                <td>{{ booking.trek.start_date }}</td>
+                <td>{{ booking.trek.end_date }}</td>
+                <td>{% if booking.trek.location %}{{ [booking.trek.location.street, booking.trek.location.town_city, booking.trek.location.state, booking.trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
+                <td>{{ booking.created_at }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">No bookings yet.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+<div>
+    <a href="{{ url_for('trekker.list_treks') }}">Browse treks</a>
+    <a href="{{ url_for('trekker.trekker_dashboard') }}">Dashboard</a>
+</div>
+
+{% endblock %}

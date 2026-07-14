@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div>
+    <h1>Available Treks</h1>
+</div>
+<div>
+    <table>
+        <thead>
+            <th>Title</th>
+            <th>Difficulty</th>
+            <th>Slots</th>
+            <th>Start date</th>
+            <th>End date</th>
+            <th>Location</th>
+            <th>Description</th>
+            <th></th>
+        </thead>
+        {% for trek in treks %}
+            <tr>
+                <td>{{ trek.title }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.total_slots }}</td>
+                <td>{{ trek.start_date }}</td>
+                <td>{{ trek.end_date }}</td>
+                <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
+                <td>{{ trek.description or "-" }}</td>
+                <td>
+                    <form action="{{ url_for('trekker.book_trek', trek_id=trek.id) }}" method="POST">
+                        <button type="submit">Book</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">No treks available right now.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+<div>
+    <a href="{{ url_for('trekker.my_bookings') }}">My bookings</a>
+    <a href="{{ url_for('trekker.trekker_dashboard') }}">Dashboard</a>
+</div>
+
+{% endblock %}

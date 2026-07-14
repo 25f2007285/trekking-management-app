@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% include "components/sidebar.html" %}
+
+<div>
+    <h1>All Bookings</h1>
+</div>
+<div>
+    <table>
+        <thead>
+            <th>Id</th>
+            <th>User</th>
+            <th>Trek</th>
+            <th>Status</th>
+            <th>Booked at</th>
+            <th>Actions</th>
+        </thead>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.id }}</td>
+                <td>{{ booking.user.name }}</td>
+                <td>{{ booking.trek.title }}</td>
+                <td>{{ booking.status }}</td>
+                <td>{{ booking.created_at }}</td>
+                <td>
+                    {% if booking.status == "pending" %}
+                        <form action="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Approve</button>
+                        </form>
+                    {% elif booking.status == "approved" %}
+                        <form action="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Complete</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No bookings found.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}
