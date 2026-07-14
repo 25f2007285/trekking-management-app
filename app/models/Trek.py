@@ -15,7 +15,7 @@ class Trek(db.Model):
             name="difficulty",
             validate_strings=True
         )
-    ),
+    )
     status = db.Column(db.Enum(
         "pending",
         "approved",
