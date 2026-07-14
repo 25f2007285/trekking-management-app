@@ -19,7 +19,7 @@ def list_treks():
     # Subquery of trek IDs the current user has already booked
     booked_trek_ids = (
         select(Booking.trek_id)
-        .where(Booking.user_id == current_user.id)
+        .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
         .subquery()
     )
     treks = db.session.scalars(
@@ -47,6 +47,7 @@ def book_trek(trek_id):
         select(Booking).where(
             Booking.user_id == current_user.id,
             Booking.trek_id == trek_id,
+            Booking.status != "cancelled"
         )
     )
     if existing:
@@ -72,3 +73,24 @@ def my_bookings():
         .order_by(Booking.created_at.desc())
     ).all()
     return render_template("trekker/bookings.html", bookings=bookings)
+
+@trekker.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+@roles_required(["trekker"])
+def cancel_booking(booking_id):
+    booking = db.session.scalar(
+        select(Booking).where(Booking.id == booking_id)
+    )
+    if not booking:
+        flash("Booking not found", "warning")
+        return redirect(url_for("trekker.my_bookings"))
+    if booking.user_id != current_user.id:
+        flash("You can only cancel your own bookings", "warning")
+        return redirect(url_for("trekker.my_bookings"))
+    if booking.status not in ("pending", "approved"):
+        flash("This booking cannot be cancelled", "info")
+        return redirect(url_for("trekker.my_bookings"))
+    booking.status = "cancelled"
+    db.session.commit()
+    flash("Booking cancelled successfully", "success")
+    return redirect(url_for("trekker.my_bookings"))

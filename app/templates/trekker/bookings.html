@@ -15,6 +15,7 @@
             <th>End date</th>
             <th>Location</th>
             <th>Booked at</th>
+            <th></th>
         </thead>
         {% for booking in bookings %}
             <tr>
@@ -26,10 +27,17 @@
                 <td>{{ booking.trek.end_date }}</td>
                 <td>{% if booking.trek.location %}{{ [booking.trek.location.street, booking.trek.location.town_city, booking.trek.location.state, booking.trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                 <td>{{ booking.created_at }}</td>
+                <td>
+                    {% if booking.status in ("pending", "approved") %}
+                    <form action="{{ url_for('trekker.cancel_booking', booking_id=booking.id) }}" method="POST">
+                        <button type="submit">Cancel</button>
+                    </form>
+                    {% endif %}
+                </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">No bookings yet.</td>
+                <td colspan="9">No bookings yet.</td>
             </tr>
         {% endfor %}
     </table>
