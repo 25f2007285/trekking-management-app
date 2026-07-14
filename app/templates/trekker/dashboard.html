@@ -11,9 +11,4 @@
     <br>
     <a href="{{ url_for('trekker.my_bookings') }}">My bookings</a>
 </div>
-{% if current_user.role=="trekker" %}
-<a href="{{url_for('auth.staff_application')}}">Become staff</a>
-{% elif current_user.role=="staff" %}
-<a href="{{url_for('staff.staff_dashboard')}}">Go to staff dashboard</a>
-{% endif %}
 {% endblock %}
