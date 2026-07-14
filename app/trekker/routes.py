@@ -16,8 +16,16 @@ def trekker_dashboard():
 @login_required
 @roles_required(["trekker", "staff"])
 def list_treks():
+    # Subquery of trek IDs the current user has already booked
+    booked_trek_ids = (
+        select(Booking.trek_id)
+        .where(Booking.user_id == current_user.id)
+        .subquery()
+    )
     treks = db.session.scalars(
-        select(Trek).where(Trek.status == "open").order_by(Trek.start_date)
+        select(Trek)
+        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids)))
+        .order_by(Trek.start_date)
     ).all()
     return render_template("trekker/treks.html", treks=treks)
 
