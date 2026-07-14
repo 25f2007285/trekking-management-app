@@ -14,7 +14,9 @@ with app.app_context():
         print("No admin exists! Creating admin from env")
         admin = User(
             username=os.getenv("ADMIN_USERNAME"),
-            role="admin"
+            role="admin",
+            name=os.getenv("ADMIN_NAME"),
+            status="active"
             )
         admin.set_password(os.getenv("ADMIN_PASSWORD"))
         db.session.add(admin)
