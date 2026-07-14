@@ -1,9 +1,50 @@
 {% extends 'base.html' %}
+{% block content %}
+
 {% include "components/sidebar.html" %}
+
 <div>
     <h1>All treks</h1>
-    <div>
-        {% for trek in treks %}
-        {% endfor %}
-    </div>
+    <a href="{{ url_for('admin.create_trek') }}">Create new trek</a>
 </div>
+<div>
+    <table>
+        <thead>
+            <th>Id</th>
+            <th>Title</th>
+            <th>Difficulty</th>
+            <th>Status</th>
+            <th>Slots</th>
+            <th>Start date</th>
+            <th>End date</th>
+            <th>Location</th>
+            <th>Created by</th>
+            <th>Actions</th>
+        </thead>
+        {% for trek in treks %}
+            <tr>
+                <td>{{ trek.id }}</td>
+                <td>{{ trek.title }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.status }}</td>
+                <td>{{ trek.total_slots }}</td>
+                <td>{{ trek.start_date }}</td>
+                <td>{{ trek.end_date }}</td>
+                <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
+                <td>{% if trek.created_by %}{{ trek.created_by.name }}{% else %}-{% endif %}</td>
+                <td>
+                    <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}">Edit</a>
+                    <form action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" method="POST" style="display:inline">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="10">No treks found.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

@@ -63,7 +63,57 @@ def create_trek():
 @login_required
 @roles_required(["admin"])
 def admin_treks():
-    return "Admin_treks"
+    treks = db.session.scalars(select(Trek).order_by(Trek.created_at.desc())).all()
+    return render_template("admin/treks.html", treks=treks)
+
+@admin.route("/trek/<int:trek_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required(["admin"])
+def edit_trek(trek_id):
+    trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
+    if not trek:
+        flash("Trek not found", "warning")
+        return redirect(url_for("admin.admin_treks"))
+    if request.method == "GET":
+        return render_template("admin/edit_trek.html", trek=trek)
+    if request.method == "POST":
+        trek.title = request.form.get("title", "").strip()
+        start_date = request.form.get("start_date", "").strip()
+        end_date = request.form.get("end_date", "").strip()
+        trek.difficulty = request.form.get("diff", "").strip()
+        total_slots = request.form.get("slots", "").strip()
+        trek.description = request.form.get("desc", "").strip()
+        if not total_slots:
+            flash("Mention the total slots", "warning")
+            return redirect(url_for("admin.edit_trek", trek_id=trek.id))
+        trek.total_slots = int(total_slots)
+        if start_date:
+            trek.start_date = datetime.fromisoformat(start_date)
+        if end_date:
+            trek.end_date = datetime.fromisoformat(end_date)
+        if not trek.location:
+            trek.location = Address()
+            db.session.add(trek.location)
+        trek.location.street = request.form.get("street", "").strip()
+        trek.location.town_city = request.form.get("town_city", "").strip()
+        trek.location.state = request.form.get("state", "").strip()
+        trek.location.country = request.form.get("country", "").strip()
+        db.session.commit()
+        flash(f'Updated trek "{trek.title}"', "success")
+        return redirect(url_for("admin.admin_treks"))
+
+@admin.route("/trek/<int:trek_id>/delete", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def delete_trek(trek_id):
+    trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
+    if not trek:
+        flash("Trek not found", "warning")
+        return redirect(url_for("admin.admin_treks"))
+    db.session.delete(trek)
+    db.session.commit()
+    flash(f'Deleted trek "{trek.title}"', "info")
+    return redirect(url_for("admin.admin_treks"))
 
 @admin.route("/user/all")
 @login_required
