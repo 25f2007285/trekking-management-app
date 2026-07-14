@@ -26,7 +26,7 @@ class Trek(db.Model):
         validate_strings=True
     ))
     location_id = db.Column(db.Integer, db.ForeignKey("Address.id"))
-    available_slots = db.Column(db.Integer)
+    total_slots = db.Column(db.Integer)
     description = db.Column(db.String)
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
     location = db.relationship("Address")
