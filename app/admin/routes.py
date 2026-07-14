@@ -19,6 +19,8 @@ def admin_dashboard():
                            n_treks=n_treks)
 
 @admin.route('/trek/create', methods=["GET", "POST"])
+@login_required
+@roles_required(["admin"])
 def create_trek():
     if request.method == "GET":
         return render_template("admin/create_trek.html")
@@ -46,17 +48,26 @@ def create_trek():
         return redirect(url_for("admin.admin_dashboard"))
 
 @admin.route("/trek/all")
+@login_required
+@roles_required(["admin"])
 def admin_treks():
     return "Admin_treks"
 
 @admin.route("/user/all")
+@login_required
+@roles_required(["admin"])
 def admin_users():
-    return "Admin users"
+    users = db.session.scalars(select(User)).all()
+    return render_template("admin/users.html", users=users)
 
 @admin.route("/staff/all")
+@login_required
+@roles_required(["admin"])
 def admin_staffs():
     return "Admin staffs"
 
 @admin.route("/booking/all")
+@login_required
+@roles_required(["admin"])
 def admin_bookings():
     return "Admin bookings"

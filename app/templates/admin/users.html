@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% include "components/sidebar.html" %}
+{% block content %}
+<div>
+    <h1>All users</h1>
+    <div>
+        <table>
+            <thead>
+                <th>Id</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Status</th>
+            </thead>
+            {% for user in users %}
+                <tr>
+                    <td>{{user.id}}</td>
+                    <td>{{user.username}}</td>
+                    <td>{{user.name}}</td>
+                    <td>
+                        {{user.role}}
+                    </td>
+                    <td>{{user.email}}</td>
+                    <td>{{user.phone_number}}</td>
+                    <td>{{user.address}}</td>
+                    <td>{{user.status}}</td>
+                </tr>
+            {% endfor %}
+        </table>
+            
+    </div>
+</div>
+{% endblock %}

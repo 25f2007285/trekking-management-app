@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% include "components/sidebar.html" %}
+<div>
+    <h1>All treks</h1>
+    <div>
+        {% for trek in treks %}
+        {% endfor %}
+    </div>
+</div>
