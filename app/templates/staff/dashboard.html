@@ -4,6 +4,12 @@
 <div>
     <h1>Staff dashboard</h1>
     <h2>Welcome, {{current_user.name}}</h2>
+    <p>{%if is_approved %}
+        Application approved
+        {% else %}
+        Approval pending
+        {% endif %}
+    </p>
 </div>
 
 {% endblock %}

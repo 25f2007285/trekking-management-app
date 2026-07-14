@@ -94,8 +94,10 @@ def staff_application():
             return redirect(url_for("staff.staff_dashboard"))
         new_profile = Staff_Profile(bio=bio, yoe=yoe, emergency_contact=emergency_contact, user_id=current_user.id,)
         db.session.add(new_profile)
-        db.session.commit()
         user = db.session.scalar(select(User).where(User.id==current_user.id))
+        user.role = "staff"
+        db.session.commit()
+
         login_user(user)
         return redirect(url_for("staff.staff_dashboard"))
 

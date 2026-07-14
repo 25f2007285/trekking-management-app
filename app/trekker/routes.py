@@ -1,10 +1,10 @@
 from flask import render_template
 from flask_login import login_required
 from . import trekker
-from app.decorators import role_required
+from app.decorators import roles_required
 
 @trekker.route("/dashboard")
 @login_required
-@role_required("trekker")
+@roles_required(["trekker", "staff"])
 def trekker_dashboard():
     return render_template("trekker/dashboard.html")
