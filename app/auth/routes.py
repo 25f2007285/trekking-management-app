@@ -66,6 +66,9 @@ def login():
         if not user.check_password(password):
             flash("Incorrect password", "warning")
             return redirect(url_for("auth.login"))
+        if user.blacklisted:
+            flash("Your account has been blacklisted. Contact admin.", "warning")
+            return redirect(url_for("auth.login"))
         login_user(user)
         flash("Logged in", "success")
         if user.role == "trekker":

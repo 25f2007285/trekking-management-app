@@ -107,6 +107,35 @@ def reject_staff(profile_id):
     flash(f"Rejected {user.name}'s staff application", "info")
     return redirect(url_for("admin.admin_staffs"))
 
+@admin.route("/user/<int:user_id>/blacklist", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def blacklist_user(user_id):
+    user = db.session.scalar(select(User).where(User.id == user_id))
+    if not user:
+        flash("User not found", "warning")
+        return redirect(url_for("admin.admin_users"))
+    if user.role == "admin":
+        flash("Cannot blacklist an admin", "warning")
+        return redirect(url_for("admin.admin_users"))
+    user.blacklisted = True
+    db.session.commit()
+    flash(f"Blacklisted {user.name}", "warning")
+    return redirect(url_for("admin.admin_users"))
+
+@admin.route("/user/<int:user_id>/unblacklist", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def unblacklist_user(user_id):
+    user = db.session.scalar(select(User).where(User.id == user_id))
+    if not user:
+        flash("User not found", "warning")
+        return redirect(url_for("admin.admin_users"))
+    user.blacklisted = False
+    db.session.commit()
+    flash(f"Removed blacklist for {user.name}", "success")
+    return redirect(url_for("admin.admin_users"))
+
 @admin.route("/booking/all")
 @login_required
 @roles_required(["admin"])

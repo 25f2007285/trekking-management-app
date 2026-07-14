@@ -53,7 +53,7 @@
                     <td>{{staff.user.email}}</td>
                     <td>{{staff.user.phone_number}}</td>
                     <td>{{staff.user.address}}</td>
-                    <td>{{staff.user.status}}</td>
+                    <td>{{staff.user.status}}{% if staff.user.blacklisted %} (blacklisted){% endif %}</td>
                 </tr>
             {% endfor %}
         </table>

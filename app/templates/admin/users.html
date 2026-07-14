@@ -14,19 +14,29 @@
                 <th>Phone</th>
                 <th>Address</th>
                 <th>Status</th>
+                <th>Actions</th>
             </thead>
             {% for user in users %}
                 <tr>
                     <td>{{user.id}}</td>
                     <td>{{user.username}}</td>
                     <td>{{user.name}}</td>
-                    <td>
-                        {{user.role}}
-                    </td>
+                    <td>{{user.role}}</td>
                     <td>{{user.email}}</td>
                     <td>{{user.phone_number}}</td>
                     <td>{{user.address}}</td>
-                    <td>{{user.status}}</td>
+                    <td>{{user.status}}{% if user.blacklisted %} (blacklisted){% endif %}</td>
+                    <td>
+                        {% if user.blacklisted %}
+                        <form action="{{ url_for('admin.unblacklist_user', user_id=user.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Unblacklist</button>
+                        </form>
+                        {% elif user.role != "admin" %}
+                        <form action="{{ url_for('admin.blacklist_user', user_id=user.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Blacklist</button>
+                        </form>
+                        {% endif %}
+                    </td>
                 </tr>
             {% endfor %}
         </table>
