@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
 {% block content %}
 <form action="" method="POST">
-        <input type="text" name="username" placeholder="Username" required>
+        <label for="username">Username: </label>
+        <input type="text" name="username" required>
         <br>
-        <input type="password" name="password" placeholder="Password" required>
+        <label for="password">Password: </label>
+        <input type="password" name="password" required>
         <br>
         <input type="submit" value="Submit">
     </form>
