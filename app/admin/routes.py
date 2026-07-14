@@ -1,8 +1,9 @@
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from datetime import datetime
+from sqlalchemy import select, func
 from . import admin
-from app.models import Trek
+from app.models import Trek, User, Staff_Profile
 from app import db
 from app.decorators import roles_required
 
@@ -10,9 +11,14 @@ from app.decorators import roles_required
 @login_required
 @roles_required(["admin"])
 def admin_dashboard():
-    return render_template("admin/dashboard.html")
+    n_users = db.session.scalar(select(func.count()).select_from(User))
+    n_staffs = db.session.scalar(select(func.count()).select_from(Staff_Profile))
+    n_treks = db.session.scalar(select(func.count()).select_from(Trek))
+    return render_template("admin/dashboard.html", n_users=n_users, 
+                           n_staffs=n_staffs,
+                           n_treks=n_treks)
 
-@admin.route('trek/create', methods=["GET", "POST"])
+@admin.route('/trek/create', methods=["GET", "POST"])
 def create_trek():
     if request.method == "GET":
         return render_template("admin/create_trek.html")
@@ -38,3 +44,19 @@ def create_trek():
         db.session.add(trek)
         db.session.commit()
         return redirect(url_for("admin.admin_dashboard"))
+
+@admin.route("/trek/all")
+def admin_treks():
+    return "Admin_treks"
+
+@admin.route("/user/all")
+def admin_users():
+    return "Admin users"
+
+@admin.route("/staff/all")
+def admin_staffs():
+    return "Admin staffs"
+
+@admin.route("/booking/all")
+def admin_bookings():
+    return "Admin bookings"
