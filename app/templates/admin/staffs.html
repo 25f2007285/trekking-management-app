@@ -52,7 +52,7 @@
                     <td>{{staff.bio}}</td>
                     <td>{{staff.user.email}}</td>
                     <td>{{staff.user.phone_number}}</td>
-                    <td>{{staff.user.address}}</td>
+                    <td>{% if staff.user.address %}{{ [staff.user.address.street, staff.user.address.town_city, staff.user.address.state, staff.user.address.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                     <td>{{staff.user.status}}{% if staff.user.blacklisted %} (blacklisted){% endif %}</td>
                 </tr>
             {% endfor %}
