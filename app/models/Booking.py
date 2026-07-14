@@ -7,6 +7,7 @@ class Booking(db.Model):
     trek_id = db.Column(db.Integer, db.ForeignKey("Trek.id"), nullable=False)
     status = db.Column(
         db.Enum(
+            "cancelled",
             "pending",
             "approved",
             "completed",
