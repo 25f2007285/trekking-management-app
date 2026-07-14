@@ -6,7 +6,6 @@ class Trek(db.Model):
     title = db.Column(db.String, nullable=False)
     start_date = db.Column(db.DateTime)
     end_date = db.Column(db.DateTime)
-    duration = db.Column(db.Integer)
     difficulty = db.Column(
         db.Enum(
             "easy",
@@ -16,7 +15,16 @@ class Trek(db.Model):
             name="difficulty",
             validate_strings=True
         )
-    )
+    ),
+    status = db.Column(db.Enum(
+        "pending",
+        "approved",
+        "open",
+        "close",
+        "completed",
+        name="trek_status",
+        validate_strings=True
+    ))
     location_id = db.Column(db.Integer, db.ForeignKey("Address.id"))
     available_slots = db.Column(db.Integer)
     description = db.Column(db.String)
