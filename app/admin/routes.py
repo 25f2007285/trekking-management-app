@@ -12,7 +12,7 @@ from app.decorators import roles_required
 @roles_required(["admin"])
 def admin_dashboard():
     n_users = db.session.scalar(select(func.count()).select_from(User))
-    n_staffs = db.session.scalar(select(func.count()).select_from(Staff_Profile))
+    n_staffs = db.session.scalar(select(func.count()).select_from(Staff_Profile).where(Staff_Profile.approval_status == True))
     n_treks = db.session.scalar(select(func.count()).select_from(Trek))
     return render_template("admin/dashboard.html", n_users=n_users, 
                            n_staffs=n_staffs,
@@ -128,6 +128,11 @@ def delete_trek(trek_id):
 @roles_required(["admin"])
 def admin_users():
     users = db.session.scalars(select(User)).all()
+    # Build a lookup: user_id -> approval_status for staff profiles
+    staff_profiles = db.session.scalars(select(Staff_Profile)).all()
+    staff_approval = {sp.user_id: sp.approval_status for sp in staff_profiles}
+    for user in users:
+        user.staff_approval_status = staff_approval.get(user.id)
     return render_template("admin/users.html", users=users)
 
 @admin.route("/staff/all")

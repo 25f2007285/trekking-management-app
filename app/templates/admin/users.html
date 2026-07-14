@@ -20,7 +20,17 @@
                     <td>{{user.id}}</td>
                     <td>{{user.username}}</td>
                     <td>{{user.name}}</td>
-                    <td>{{user.role}}</td>
+                    <td>
+                        {% if user.role == "staff" %}
+                            {% if user.staff_approval_status %}
+                                <span style="color:green">staff</span>
+                            {% else %}
+                                <span style="color:red">staff</span>
+                            {% endif %}
+                        {% else %}
+                            {{user.role}}
+                        {% endif %}
+                    </td>
                     <td>{{user.email}}</td>
                     <td>{{user.phone_number}}</td>
                     <td>{% if user.address %}{{ [user.address.street, user.address.town_city, user.address.state, user.address.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
