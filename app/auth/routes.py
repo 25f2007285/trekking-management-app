@@ -1,8 +1,8 @@
 from flask import request, render_template, redirect, url_for, flash
 from sqlalchemy import select
-from flask_login import login_user, login_required, logout_user
+from flask_login import login_user, login_required, logout_user, current_user
 from app import db
-from app.models import User
+from app.models import User, Staff_Profile
 from . import auth
 
 @auth.route("/register", methods=["GET","POST"])
@@ -74,6 +74,30 @@ def login():
             return redirect(url_for("admin.admin_dashboard"))
         if user.role == "staff":
             return redirect(url_for("staff.staff_dashboard"))
+
+@login_required
+@auth.route("/staff_application", methods=["GET", "POST"])
+def staff_application():
+    if request.method == "GET":
+        return render_template("auth/staff_application.html")
+    if request.method == "POST":
+        bio = request.form.get("bio", "").strip()
+        yoe = request.form.get("yoe", "").strip()
+        if not yoe:
+            yoe = 0
+        else:
+            yoe = int(yoe)
+        emergency_contact = request.form.get("emergency_contact", "").strip()
+        profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.user_id == current_user.id))
+        if profile:
+            flash("You have already applied")
+            return redirect(url_for("staff.staff_dashboard"))
+        new_profile = Staff_Profile(bio=bio, yoe=yoe, emergency_contact=emergency_contact, user_id=current_user.id,)
+        db.session.add(new_profile)
+        db.session.commit()
+        user = db.session.scalar(select(User).where(User.id==current_user.id))
+        login_user(user)
+        return redirect(url_for("staff.staff_dashboard"))
 
 @auth.route("/logout")
 @login_required
