@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% include "components/sidebar.html" %}
+{% block content %}
+<div>
+    <a href="{{ url_for('admin.admin_treks') }}">&larr; Back to treks</a>
+    <h1>Manage Staff - {{ trek.title }}</h1>
+</div>
+
+<div>
+    <h2>Assigned Staff</h2>
+    <table>
+        <thead>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </thead>
+        {% for profile in assigned_staff %}
+        <tr>
+            <td>{{ profile.user.id }}</td>
+            <td>{{ profile.user.name }}</td>
+            <td>{{ profile.user.username }}</td>
+            <td>{{ profile.user.email }}</td>
+            <td>
+                <form action="{{ url_for('admin.unassign_trek_staff', trek_id=trek.id, user_id=profile.user.id) }}" method="POST" style="display:inline">
+                    <button type="submit">Unassign</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No staff assigned yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div>
+    <h2>Available Staff</h2>
+    <table>
+        <thead>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </thead>
+        {% for profile in available_staff %}
+        <tr>
+            <td>{{ profile.user.id }}</td>
+            <td>{{ profile.user.name }}</td>
+            <td>{{ profile.user.username }}</td>
+            <td>{{ profile.user.email }}</td>
+            <td>
+                <form action="{{ url_for('admin.assign_trek_staff', trek_id=trek.id, user_id=profile.user.id) }}" method="POST" style="display:inline">
+                    <button type="submit">Assign</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No available staff members.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

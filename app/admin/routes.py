@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from datetime import datetime
 from sqlalchemy import select, func
 from . import admin
-from app.models import Trek, User, Staff_Profile, Address
+from app.models import Trek, User, Staff_Profile, Address, Trek_Staff
 from app import db
 from app.decorators import roles_required
 
@@ -197,6 +197,76 @@ def unblacklist_user(user_id):
     db.session.commit()
     flash(f"Removed blacklist for {user.name}", "success")
     return redirect(url_for("admin.admin_users"))
+
+@admin.route("/trek/<int:trek_id>/staff")
+@login_required
+@roles_required(["admin"])
+def trek_staff(trek_id):
+    trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
+    if not trek:
+        flash("Trek not found", "warning")
+        return redirect(url_for("admin.admin_treks"))
+    staff_profiles = db.session.scalars(
+        select(Staff_Profile).where(Staff_Profile.approval_status == True)
+    ).all()
+    assigned_ids = {ts.user_id for ts in db.session.scalars(
+        select(Trek_Staff).where(Trek_Staff.trek_id == trek_id)
+    ).all()}
+    assigned_staff = [sp for sp in staff_profiles if sp.user.id in assigned_ids]
+    available_staff = [sp for sp in staff_profiles if sp.user.id not in assigned_ids]
+    return render_template("admin/trek_staff.html", trek=trek,
+                           assigned_staff=assigned_staff,
+                           available_staff=available_staff)
+
+@admin.route("/trek/<int:trek_id>/staff/assign/<int:user_id>", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def assign_trek_staff(trek_id, user_id):
+    trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
+    if not trek:
+        flash("Trek not found", "warning")
+        return redirect(url_for("admin.admin_treks"))
+    user = db.session.scalar(select(User).where(User.id == user_id))
+    if not user:
+        flash("User not found", "warning")
+        return redirect(url_for("admin.trek_staff", trek_id=trek_id))
+    existing = db.session.scalar(
+        select(Trek_Staff).where(
+            Trek_Staff.trek_id == trek_id,
+            Trek_Staff.user_id == user_id
+        )
+    )
+    if existing:
+        flash(f"{user.name} is already assigned to this trek", "info")
+        return redirect(url_for("admin.trek_staff", trek_id=trek_id))
+    assignment = Trek_Staff(trek_id=trek_id, user_id=user_id)
+    db.session.add(assignment)
+    db.session.commit()
+    flash(f"Assigned {user.name} to {trek.title}", "success")
+    return redirect(url_for("admin.trek_staff", trek_id=trek_id))
+
+@admin.route("/trek/<int:trek_id>/staff/unassign/<int:user_id>", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def unassign_trek_staff(trek_id, user_id):
+    trek = db.session.scalar(select(Trek).where(Trek.id == trek_id))
+    if not trek:
+        flash("Trek not found", "warning")
+        return redirect(url_for("admin.admin_treks"))
+    assignment = db.session.scalar(
+        select(Trek_Staff).where(
+            Trek_Staff.trek_id == trek_id,
+            Trek_Staff.user_id == user_id
+        )
+    )
+    if not assignment:
+        flash("Assignment not found", "warning")
+        return redirect(url_for("admin.trek_staff", trek_id=trek_id))
+    user = db.session.scalar(select(User).where(User.id == user_id))
+    db.session.delete(assignment)
+    db.session.commit()
+    flash(f"Unassigned {user.name} from {trek.title}", "info")
+    return redirect(url_for("admin.trek_staff", trek_id=trek_id))
 
 @admin.route("/booking/all")
 @login_required
