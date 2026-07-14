@@ -26,9 +26,13 @@
                 <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                 <td>{{ trek.description or "-" }}</td>
                 <td>
+                    {% if trek.remaining_slots() > 0 %}
                     <form action="{{ url_for('trekker.book_trek', trek_id=trek.id) }}" method="POST">
                         <button type="submit">Book</button>
                     </form>
+                    {% else %}
+                    <span>Full</span>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

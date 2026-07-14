@@ -301,6 +301,9 @@ def approve_booking(booking_id):
     if booking.status != "pending":
         flash("Booking is not in pending status", "info")
         return redirect(url_for("admin.admin_bookings"))
+    if booking.trek.remaining_slots() <= 0:
+        flash("Cannot approve - trek is fully booked", "warning")
+        return redirect(url_for("admin.admin_bookings"))
     booking.status = "approved"
     db.session.commit()
     flash(f"Approved booking", "success")

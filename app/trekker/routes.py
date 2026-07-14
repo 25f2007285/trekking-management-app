@@ -40,6 +40,9 @@ def book_trek(trek_id):
     if trek.status != "open":
         flash("Trek is not accepting bookings", "warning")
         return redirect(url_for("trekker.list_treks"))
+    if trek.remaining_slots() <= 0:
+        flash("This trek is fully booked", "warning")
+        return redirect(url_for("trekker.list_treks"))
     existing = db.session.scalar(
         select(Booking).where(
             Booking.user_id == current_user.id,

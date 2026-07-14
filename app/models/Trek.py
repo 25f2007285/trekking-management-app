@@ -31,3 +31,16 @@ class Trek(db.Model):
     created_by = db.relationship("User", foreign_keys=[created_by_id])
     location = db.relationship("Address")
     staffs = db.relationship("User", secondary="Trek_Staff")
+
+    def remaining_slots(self):
+        from app.models import Booking
+        from sqlalchemy import select, func
+        from app import db as _db
+        booked = _db.session.scalar(
+            select(func.count(Booking.id))
+            .where(
+                Booking.trek_id == self.id,
+                Booking.status.in_(["approved"]),
+            )
+        )
+        return self.total_slots - (booked or 0)
