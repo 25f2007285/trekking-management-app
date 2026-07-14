@@ -4,12 +4,48 @@
 <div>
     <h1>Staff dashboard</h1>
     <h2>Welcome, {{current_user.name}}</h2>
-    <p>{%if is_approved %}
-        Application approved
-        {% else %}
+    {%if not is_approved %}
+    <p>
         Approval pending
-        {% endif %}
     </p>
+    {% else %}
+    <div>
+        <h3>Total Assigned: {{ treks|length }}</h3>
+        <h3>Upcoming: {{ n_upcoming }}</h3>
+        <h3>Completed: {{ n_completed }}</h3>
+    </div>
+    
+    <div>
+        <h2>My Treks</h2>
+        <table>
+            <thead>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Status</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Location</th>
+            </thead>
+            {% for trek in treks %}
+                <tr>
+                    <td>{{ trek.id }}</td>
+                    <td>{{ trek.title }}</td>
+                    <td>{{ trek.difficulty }}</td>
+                    <td>{{ trek.status }}</td>
+                    <td>{{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7">No treks assigned</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
 </div>
+
 
 {% endblock %}
