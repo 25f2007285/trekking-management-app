@@ -2,7 +2,7 @@ from flask import request, render_template, redirect, url_for, flash
 from sqlalchemy import select
 from flask_login import login_user, login_required, logout_user, current_user
 from app import db
-from app.models import User, Staff_Profile
+from app.models import User, Staff_Profile, Address
 from . import auth
 
 @auth.route("/register", methods=["GET","POST"])
@@ -15,7 +15,10 @@ def register():
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip()
         phone_number = request.form.get("phone_number", "").strip()
-        address = request.form.get("address", "").strip()
+        street = request.form.get("street", "").strip()
+        town_city = request.form.get("town_city", "").strip()
+        state = request.form.get("state", "").strip()
+        country = request.form.get("country", "").strip()
         if not username:
             flash("Username should not be empty", "warning")
             return redirect(url_for("auth.register"))
@@ -33,12 +36,21 @@ def register():
         if email_exists:
             flash("Email already in use", "warning")
             return redirect(url_for("auth.register"))
+        address = Address(
+            street=street,
+            town_city=town_city,
+            state=state,
+            country=country,
+        )
+        db.session.add(address)
+        db.session.flush()
         user = User(username=username,
                     name=name,
                     role="trekker",
                     email=email,
                     phone_number=phone_number,
-                    status="active"
+                    status="active",
+                    address_id=address.id
                 )
         user.set_password(password)
         db.session.add(user)

@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from datetime import datetime
 from sqlalchemy import select, func
 from . import admin
-from app.models import Trek, User, Staff_Profile
+from app.models import Trek, User, Staff_Profile, Address
 from app import db
 from app.decorators import roles_required
 
@@ -32,9 +32,20 @@ def create_trek():
         total_slots = request.form.get("slots", "").strip()
         description = request.form.get("desc", "").strip()
         if not total_slots:
-            print(total_slots)
             flash("Mention the total slots", "warning")
             return redirect(url_for("admin.create_trek"))
+        street = request.form.get("street", "").strip()
+        town_city = request.form.get("town_city", "").strip()
+        state = request.form.get("state", "").strip()
+        country = request.form.get("country", "").strip()
+        location = Address(
+            street=street,
+            town_city=town_city,
+            state=state,
+            country=country,
+        )
+        db.session.add(location)
+        db.session.flush()
         trek = Trek(title=title,
                     start_date=datetime.fromisoformat(start_date),
                     end_date=datetime.fromisoformat(end_date),
@@ -42,6 +53,7 @@ def create_trek():
                     status="pending",
                     total_slots=int(total_slots),
                     description=description,
+                    location_id=location.id,
                     created_by_id = current_user.id)
         db.session.add(trek)
         db.session.commit()

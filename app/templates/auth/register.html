@@ -16,9 +16,21 @@
         <label for="phone_number">Phone number: </label>
         <input type="tel" name="phone_number">
         <br>
-        <label for="address">Address: </label>
-        <input type="text" name="address">
-        <br>
+        <fieldset>
+            <legend>Address</legend>
+            <label for="street">Street: </label>
+            <input type="text" name="street">
+            <br>
+            <label for="town_city">Town/City: </label>
+            <input type="text" name="town_city">
+            <br>
+            <label for="state">State: </label>
+            <input type="text" name="state">
+            <br>
+            <label for="country">Country: </label>
+            <input type="text" name="country">
+            <br>
+        </fieldset>
         <input type="submit" value="Submit">
     </form>
 {% endblock %}

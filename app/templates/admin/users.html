@@ -24,7 +24,7 @@
                     <td>{{user.role}}</td>
                     <td>{{user.email}}</td>
                     <td>{{user.phone_number}}</td>
-                    <td>{{user.address}}</td>
+                    <td>{% if user.address %}{{ [user.address.street, user.address.town_city, user.address.state, user.address.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                     <td>{{user.status}}{% if user.blacklisted %} (blacklisted){% endif %}</td>
                     <td>
                         {% if user.blacklisted %}
