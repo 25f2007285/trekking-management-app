@@ -23,6 +23,8 @@
                 <th>Title</th>
                 <th>Difficulty</th>
                 <th>Status</th>
+                <th>Registered</th>
+                <th>Total slots</th>
                 <th>Start date</th>
                 <th>End date</th>
                 <th>Location</th>
@@ -33,13 +35,15 @@
                     <td>{{ trek.title }}</td>
                     <td>{{ trek.difficulty }}</td>
                     <td>{{ trek.status }}</td>
+                    <td>{{ trek.registered_count }}</td>
+                    <td>{{ trek.total_slots }}</td>
                     <td>{{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="7">No treks assigned</td>
+                    <td colspan="9">No treks assigned</td>
                 </tr>
             {% endfor %}
         </table>
