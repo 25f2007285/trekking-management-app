@@ -37,12 +37,12 @@ def register():
                     name=name,
                     role="trekker",
                     email=email,
-                    phone_number=phone_number
+                    phone_number=phone_number,
+                    status="active"
                 )
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
-        print(db.session.scalar(select(User).where(User.username==username)))
         flash("Registered successfully", "success")
         return redirect(url_for("auth.login"))
     
