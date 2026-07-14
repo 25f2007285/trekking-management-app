@@ -64,7 +64,7 @@ def admin_users():
 @login_required
 @roles_required(["admin"])
 def admin_staffs():
-    staffs = db.session.scalars(select(Staff_Profile)).all()
+    staffs = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==1)).all()
     pendings = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==0)).all()
     return render_template("admin/staffs.html", pendings=pendings, staffs=staffs)
 
