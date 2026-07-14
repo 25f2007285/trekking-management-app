@@ -20,7 +20,7 @@
             <tr>
                 <td>{{ trek.title }}</td>
                 <td>{{ trek.difficulty }}</td>
-                <td>{{ trek.total_slots }}</td>
+                <td>{{ trek.remaining_slots() }}</td>
                 <td>{{ trek.start_date }}</td>
                 <td>{{ trek.end_date }}</td>
                 <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
