@@ -17,7 +17,7 @@ def trekker_dashboard():
 @roles_required(["trekker", "staff"])
 def list_treks():
     treks = db.session.scalars(
-        select(Trek).where(Trek.status.in_(["open", "approved"])).order_by(Trek.start_date)
+        select(Trek).where(Trek.status == "open").order_by(Trek.start_date)
     ).all()
     return render_template("trekker/treks.html", treks=treks)
 
@@ -29,7 +29,7 @@ def book_trek(trek_id):
     if not trek:
         flash("Trek not found", "warning")
         return redirect(url_for("trekker.list_treks"))
-    if trek.status not in ("open", "approved"):
+    if trek.status != "open":
         flash("Trek is not accepting bookings", "warning")
         return redirect(url_for("trekker.list_treks"))
     existing = db.session.scalar(

@@ -58,7 +58,7 @@ def create_trek():
                     start_date=start_date,
                     end_date=end_date,
                     difficulty=difficulty,
-                    status="pending",
+                    status="open",
                     total_slots=int(total_slots),
                     description=description,
                     location_id=location.id,
