@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% include "components/sidebar.html" %}
+{% block content %}
+<div>
+    <h1>Pending applications</h1>
+    <div>
+        <table>
+            <thead>
+                <th>Id</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Bio</th>
+                <th>Experience</th>
+                <th>Date</th>
+            </thead>
+            {% for appl in pendings %}
+            <tr>
+                <td>{{appl.id}}</td>
+                <td>{{appl.user.username}}</td>
+                <td>{{appl.user.name}}</td>
+                <td>{{appl.bio}}</td>
+                <td>{{appl.yoe}}</td>
+                <td>{{appl.created_at}}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+<div>
+    <h1>All staffs</h1>
+    <div>
+        <table>
+            <thead>
+                <th>Id</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Bio</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Status</th>
+            </thead>
+            {% for staff in staffs %}
+                <tr>
+                    <td>{{staff.user.id}}</td>
+                    <td>{{staff.user.username}}</td>
+                    <td>{{staff.user.name}}</td>
+                    <td>{{staff.bio}}</td>
+                    <td>{{staff.user.email}}</td>
+                    <td>{{staff.user.phone_number}}</td>
+                    <td>{{staff.user.address}}</td>
+                    <td>{{staff.user.status}}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

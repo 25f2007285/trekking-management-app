@@ -64,7 +64,9 @@ def admin_users():
 @login_required
 @roles_required(["admin"])
 def admin_staffs():
-    return "Admin staffs"
+    staffs = db.session.scalars(select(Staff_Profile)).all()
+    pendings = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==0)).all()
+    return render_template("admin/staffs.html", pendings=pendings, staffs=staffs)
 
 @admin.route("/booking/all")
 @login_required
