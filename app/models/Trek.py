@@ -17,8 +17,6 @@ class Trek(db.Model):
         )
     )
     status = db.Column(db.Enum(
-        "pending",
-        "approved",
         "open",
         "close",
         "completed",
