@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div>
-    <h1>All Bookings</h1>
-</div>
-<div>
-    <table>
-        <thead>
-            <th>Id</th>
-            <th>User</th>
-            <th>Trek</th>
-            <th>Status</th>
-            <th>Booked at</th>
-            <th>Actions</th>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>All Bookings</h3>
+            <p class="text-muted mb-0">Manage all trek bookings</p>
+        </div>
+    </div>
+
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>User</th>
+                <th>Trek</th>
+                <th>Status</th>
+                <th>Booked at</th>
+                <th>Actions</th>
+            </tr>
         </thead>
         {% for booking in bookings %}
             <tr>
@@ -23,28 +29,27 @@
                 <td>{{ booking.created_at }}</td>
                 <td>
                     {% if booking.status == "pending" %}
-                        <form action="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Approve</button>
+                        <form action="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
                         </form>
-                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Cancel</button>
+                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                         </form>
                     {% elif booking.status == "approved" %}
-                        <form action="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Complete</button>
+                        <form action="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Complete</button>
                         </form>
-                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Cancel</button>
+                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                         </form>
                     {% endif %}
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="6">No bookings found.</td>
+                <td colspan="6" class="text-center text-muted">No bookings found.</td>
             </tr>
         {% endfor %}
     </table>
 </div>
-
 {% endblock %}

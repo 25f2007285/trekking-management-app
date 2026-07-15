@@ -1,21 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div>
-    <h1>My Bookings</h1>
-</div>
-<div>
-    <table>
-        <thead>
-            <th>Id</th>
-            <th>Trek</th>
-            <th>Status</th>
-            <th>Difficulty</th>
-            <th>Start date</th>
-            <th>End date</th>
-            <th>Location</th>
-            <th>Booked at</th>
-            <th></th>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>My Bookings</h3>
+        </div>
+        <a href="{{ url_for('trekker.trekker_dashboard') }}" class="btn btn-primary">Browse Treks</a>
+    </div>
+
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Trek</th>
+                <th>Status</th>
+                <th>Difficulty</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Location</th>
+                <th>Booked at</th>
+                <th></th>
+            </tr>
         </thead>
         {% for booking in bookings %}
             <tr>
@@ -30,14 +36,14 @@
                 <td>
                     {% if booking.status in ("pending", "approved") %}
                     <form action="{{ url_for('trekker.cancel_booking', booking_id=booking.id) }}" method="POST">
-                        <button type="submit">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                     </form>
                     {% endif %}
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="9">No bookings yet.</td>
+                <td colspan="9" class="text-center text-muted">No bookings yet.</td>
             </tr>
         {% endfor %}
     </table>
