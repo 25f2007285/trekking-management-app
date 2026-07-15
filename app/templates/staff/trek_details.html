@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div>
-    <h1>Trek Details</h1>
+<div class="container mt-5">
+    <h3>Trek Details</h3>
+
+<div class="mb-4">
     <p><strong>Trek:</strong> {{ trek.title }}</p>
     <p><strong>Difficulty:</strong> {{ trek.difficulty }}</p>
     <p><strong>Start:</strong> {{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</p>
@@ -10,30 +12,30 @@
     <p><strong>Location:</strong> {% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</p>
     <p><strong>Created by:</strong> {% if trek.created_by %}{{ trek.created_by.name }}{% else %}-{% endif %}</p>
     <p><strong>Description:</strong> {{ trek.description or '-' }}</p>
+</div>
     <hr>
 
-    <h2>Edit Trek</h2>
-    <form action="" method="POST">
-        <label for="status">Status:</label>
-        <select name="status" id="">
-            <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
-            <option value="close" {% if trek.status == 'close' %}selected{% endif %}>Close</option>
-            <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
-        </select>
-        <br>
-        <label for="slots">Total slots:</label>
-        <input type="number" name="slots" value="{{ trek.total_slots }}" required>
-        <br>
-        <input type="submit" value="Update">
+    <h5 class="mb-3">Edit Trek</h5>
+    <form action="" method="POST" class="mb-4">
+        <div class="mb-3">
+            <label for="status" class="form-label">Status</label>
+            <select name="status" class="form-control">
+                <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
+                <option value="close" {% if trek.status == 'close' %}selected{% endif %}>Close</option>
+                <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="slots" class="form-label">Total slots</label>
+            <input type="number" class="form-control" name="slots" value="{{ trek.total_slots }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Update</button>
     </form>
-</div>
-
 <hr>
 
-<div>
-    <h2>Participants ({{ bookings|length }})</h2>
-    <table>
-        <thead>
+    <h5 class="mb-3">Participants ({{ bookings|length }})</h5>
+    <table class="table table-hover">
+        <thead class="table-light">
             <th>#</th>
             <th>Name</th>
             <th>Email</th>
@@ -51,15 +53,15 @@
                 <td>{{ b.status }}</td>
                 <td>
                     {% if b.status == "pending" %}
-                        <form action="{{ url_for('staff.staff_approve_booking', booking_id=b.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Approve</button>
+                        <form action="{{ url_for('staff.staff_approve_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
                         </form>
-                        <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Cancel</button>
+                        <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                         </form>
                     {% elif b.status == "approved" %}
-                        <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" style="display:inline">
-                            <button type="submit">Cancel</button>
+                        <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                         </form>
                     {% endif %}
                 </td>
@@ -67,14 +69,12 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="7">No participants yet.</td>
+                <td colspan="7" class="text-center text-muted">No participants yet.</td>
             </tr>
         {% endfor %}
     </table>
-</div>
 
-<div>
-    <a href="{{ url_for('staff.staff_dashboard') }}">Back to dashboard</a>
+    <a href="{{ url_for('staff.staff_dashboard') }}" class="btn btn-outline-secondary">Back to dashboard</a>
 </div>
 
 {% endblock %}
