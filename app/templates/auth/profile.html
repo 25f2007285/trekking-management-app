@@ -1,60 +1,72 @@
 {% extends "base.html" %}
 {% block content %}
-    <h1>My Profile</h1>
-    <form action="" method="POST">
-        <label for="name">Name: </label>
-        <input type="text" name="name" value="{{ current_user.name }}" required>
-        <br>
-        <label for="email">Email: </label>
-        <input type="email" name="email" value="{{ current_user.email or '' }}">
-        <br>
-        <label for="phone_number">Phone number: </label>
-        <input type="tel" name="phone_number" value="{{ current_user.phone_number or '' }}">
-        <br>
-        <fieldset>
-            <legend>Address</legend>
-            <label for="street">Street: </label>
-            <input type="text" name="street" value="{{ current_user.address.street or '' }}">
-            <br>
-            <label for="town_city">Town/City: </label>
-            <input type="text" name="town_city" value="{{ current_user.address.town_city or '' }}">
-            <br>
-            <label for="state">State: </label>
-            <input type="text" name="state" value="{{ current_user.address.state or '' }}">
-            <br>
-            <label for="country">Country: </label>
-            <input type="text" name="country" value="{{ current_user.address.country or '' }}">
-            <br>
-        </fieldset>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-6">
+            <h3>My Profile</h3>
+            <form action="" method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ current_user.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" value="{{ current_user.email or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="phone_number" class="form-label">Phone number</label>
+                    <input type="tel" class="form-control" name="phone_number" value="{{ current_user.phone_number or '' }}">
+                </div>
+                <h5 class="mt-4">Address</h5>
+                <div class="mb-3">
+                    <label for="street" class="form-label">Street</label>
+                    <input type="text" class="form-control" name="street" value="{{ current_user.address.street or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="town_city" class="form-label">Town/City</label>
+                    <input type="text" class="form-control" name="town_city" value="{{ current_user.address.town_city or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="state" class="form-label">State</label>
+                    <input type="text" class="form-control" name="state" value="{{ current_user.address.state or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="country" class="form-label">Country</label>
+                    <input type="text" class="form-control" name="country" value="{{ current_user.address.country or '' }}">
+                </div>
 
-        <fieldset>
-            <legend>Change password (optional)</legend>
-            <label for="new_password">New password: </label>
-            <input type="password" name="new_password">
-            <br>
-            <label for="confirm_password">Confirm password: </label>
-            <input type="password" name="confirm_password">
-            <br>
-        </fieldset>
+                <h5 class="mt-4">Change password (optional)</h5>
+                <div class="mb-3">
+                    <label for="new_password" class="form-label">New password</label>
+                    <input type="password" class="form-control" name="new_password">
+                </div>
+                <div class="mb-3">
+                    <label for="confirm_password" class="form-label">Confirm password</label>
+                    <input type="password" class="form-control" name="confirm_password">
+                </div>
 
-        {% if staff_profile %}
-        {% if not staff_profile.approval_status %}
-        <p>Staff application pending approval</p>
-        {% endif %}
-        <fieldset>
-            <legend>Staff Info</legend>
-            <label for="bio">Bio: </label>
-            <input type="text" name="bio" value="{{ staff_profile.bio or '' }}">
-            <br>
-            <label for="yoe">Years of experience: </label>
-            <input type="number" name="yoe" value="{{ staff_profile.yoe or 0 }}">
-            <br>
-            <label for="emergency_contact">Emergency contact: </label>
-            <input type="tel" name="emergency_contact" value="{{ staff_profile.emergency_contact or '' }}">
-            <br>
-        </fieldset>
-        {% endif %}
+                {% if staff_profile %}
+                {% if not staff_profile.approval_status %}
+                <p class="text-muted">Staff application pending approval</p>
+                {% endif %}
+                <h5 class="mt-4">Staff Info</h5>
+                <div class="mb-3">
+                    <label for="bio" class="form-label">Bio</label>
+                    <input type="text" class="form-control" name="bio" value="{{ staff_profile.bio or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="yoe" class="form-label">Years of experience</label>
+                    <input type="number" class="form-control" name="yoe" value="{{ staff_profile.yoe or 0 }}">
+                </div>
+                <div class="mb-3">
+                    <label for="emergency_contact" class="form-label">Emergency contact</label>
+                    <input type="tel" class="form-control" name="emergency_contact" value="{{ staff_profile.emergency_contact or '' }}">
+                </div>
+                {% endif %}
 
-        <input type="submit" value="Update">
-    </form>
+                <button type="submit" class="btn btn-primary w-100">Update</button>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}
