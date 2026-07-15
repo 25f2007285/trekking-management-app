@@ -1,24 +1,35 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div>
-    <h1>All treks</h1>
-    <a href="{{ url_for('admin.create_trek') }}">Create new trek</a>
-</div>
-<div>
-    <form action="{{ url_for('admin.admin_treks') }}" method="GET">
-        <label>Search by name: <input type="search" name="search_name" placeholder="Trek name" value="{{ name_q or '' }}"></label>
-        <label>Search by ID: <input type="number" name="search_id" placeholder="Trek ID" value="{{ id_q or '' }}"></label>
-        <button type="submit">Search</button>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>All Treks</h3>
+            <p class="text-muted mb-0">Manage treks</p>
+        </div>
+        <a href="{{ url_for('admin.create_trek') }}" class="btn btn-primary">Create new trek</a>
+    </div>
+
+    <form action="{{ url_for('admin.admin_treks') }}" method="GET" class="row g-3 mb-4">
+        <div class="col-auto">
+            <input type="search" class="form-control" name="search_name" placeholder="Search by name" value="{{ name_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <input type="number" class="form-control" name="search_id" placeholder="Trek ID" value="{{ id_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+        </div>
         {% if name_q or id_q %}
-            <a href="{{ url_for('admin.admin_treks') }}">Clear</a>
+        <div class="col-auto">
+            <a href="{{ url_for('admin.admin_treks') }}" class="btn btn-outline-danger">Clear</a>
+        </div>
         {% endif %}
     </form>
-</div>
-<div>
-    <table>
-        <thead>
-            <th>Id</th>
+
+    <table class="table table-hover">
+        <thead class="table-light">
+            <th>#</th>
             <th>Title</th>
             <th>Difficulty</th>
             <th>Status</th>
@@ -43,16 +54,16 @@
                 <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                 <td>{% if trek.created_by %}{{ trek.created_by.name }}{% else %}-{% endif %}</td>
                 <td>
-                    <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}">Edit</a>
-                    <a href="{{ url_for('admin.trek_staff', trek_id=trek.id) }}">Staff</a>
-                    <form action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" method="POST" style="display:inline">
-                        <button type="submit">Delete</button>
+                    <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="{{ url_for('admin.trek_staff', trek_id=trek.id) }}" class="btn btn-sm btn-outline-info">Staff</a>
+                    <form action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="10">No treks found.</td>
+                <td colspan="11" class="text-center text-muted">No treks found.</td>
             </tr>
         {% endfor %}
     </table>
