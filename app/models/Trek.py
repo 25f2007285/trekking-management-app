@@ -31,6 +31,7 @@ class Trek(db.Model):
     created_by = db.relationship("User", foreign_keys=[created_by_id])
     location = db.relationship("Address")
     staffs = db.relationship("User", secondary="Trek_Staff")
+    bookings = db.relationship("Booking", back_populates="trek", cascade="all, delete-orphan")
 
     def remaining_slots(self):
         from app.models import Booking
