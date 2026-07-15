@@ -14,9 +14,11 @@ def admin_dashboard():
     n_users = db.session.scalar(select(func.count()).select_from(User))
     n_staffs = db.session.scalar(select(func.count()).select_from(Staff_Profile).where(Staff_Profile.approval_status == True))
     n_treks = db.session.scalar(select(func.count()).select_from(Trek))
+    n_bookings = db.session.scalar(select(func.count()).select_from(Booking))
     return render_template("admin/dashboard.html", n_users=n_users, 
                            n_staffs=n_staffs,
-                           n_treks=n_treks)
+                           n_treks=n_treks,
+                           n_bookings=n_bookings)
 
 @admin.route('/trek/create', methods=["GET", "POST"])
 @login_required
