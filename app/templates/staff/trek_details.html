@@ -39,6 +39,7 @@
             <th>Email</th>
             <th>Phone</th>
             <th>Status</th>
+            <th>Action</th>
             <th>Booked at</th>
         </thead>
         {% for b in bookings %}
@@ -48,11 +49,18 @@
                 <td>{{ b.user.email }}</td>
                 <td>{{ b.user.phone_number or '-' }}</td>
                 <td>{{ b.status }}</td>
+                <td>
+                    {% if b.status == "pending" %}
+                        <form action="{{ url_for('staff.staff_approve_booking', booking_id=b.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Approve</button>
+                        </form>
+                    {% endif %}
+                </td>
                 <td>{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="6">No participants yet.</td>
+                <td colspan="7">No participants yet.</td>
             </tr>
         {% endfor %}
     </table>
