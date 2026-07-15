@@ -3,7 +3,7 @@ from flask_login import login_required, current_user
 from sqlalchemy import select
 from . import trekker
 from app.decorators import roles_required
-from app.models import Trek, Booking, Address
+from app.models import Trek, Booking, Address, Trek_Staff
 from app import db
 
 @trekker.route("/dashboard")
@@ -15,9 +15,14 @@ def trekker_dashboard():
         .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
         .subquery()
     )
+    staff_trek_ids = (
+        select(Trek_Staff.trek_id)
+        .where(Trek_Staff.user_id == current_user.id)
+        .subquery()
+    )
     stmt = (
         select(Trek)
-        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids)))
+        .where(Trek.status == "open", Trek.id.notin_(booked_trek_ids), Trek.id.notin_(staff_trek_ids))
     )
     treks = db.session.scalars(stmt.order_by(Trek.start_date)).all()
     return render_template("trekker/dashboard.html", treks=treks)
@@ -31,9 +36,14 @@ def list_treks():
         .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
         .subquery()
     )
+    staff_trek_ids = (
+        select(Trek_Staff.trek_id)
+        .where(Trek_Staff.user_id == current_user.id)
+        .subquery()
+    )
     stmt = (
         select(Trek)
-        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids))))
+        .where(Trek.status == "open", Trek.id.notin_(booked_trek_ids), Trek.id.notin_(staff_trek_ids)))
     diff_q = request.args.get("difficulty", "").strip()
     loc_q = request.args.get("location", "").strip()
     if diff_q:
@@ -69,6 +79,15 @@ def book_trek(trek_id):
     )
     if existing:
         flash("You already have a booking for this trek", "info")
+        return redirect(url_for("trekker.list_treks"))
+    staff_assignment = db.session.scalar(
+        select(Trek_Staff).where(
+            Trek_Staff.trek_id == trek_id,
+            Trek_Staff.user_id == current_user.id
+        )
+    )
+    if staff_assignment:
+        flash("You are assigned as staff to this trek and cannot register as a trekker", "warning")
         return redirect(url_for("trekker.list_treks"))
     booking = Booking(
         user_id=current_user.id,

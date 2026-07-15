@@ -289,6 +289,16 @@ def assign_trek_staff(trek_id, user_id):
     if existing:
         flash(f"{user.name} is already assigned to this trek", "info")
         return redirect(url_for("admin.trek_staff", trek_id=trek_id))
+    existing_booking = db.session.scalar(
+        select(Booking).where(
+            Booking.trek_id == trek_id,
+            Booking.user_id == user_id,
+            Booking.status != "cancelled"
+        )
+    )
+    if existing_booking:
+        existing_booking.status = "cancelled"
+        flash(f"Cancelled {user.name}'s trekker booking on this trek (reassigned as staff)", "info")
     assignment = Trek_Staff(trek_id=trek_id, user_id=user_id)
     db.session.add(assignment)
     db.session.commit()
