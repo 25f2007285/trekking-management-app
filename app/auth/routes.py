@@ -116,6 +116,69 @@ def staff_application():
         login_user(user)
         return redirect(url_for("staff.staff_dashboard"))
 
+@auth.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    staff_profile = None
+    if current_user.role == "staff":
+        staff_profile = db.session.scalar(
+            select(Staff_Profile).where(Staff_Profile.user_id == current_user.id)
+        )
+
+    if request.method == "GET":
+        return render_template("auth/profile.html", staff_profile=staff_profile)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        phone_number = request.form.get("phone_number", "").strip()
+
+        if not name:
+            flash("Name should not be empty", "warning")
+            return redirect(url_for("auth.profile"))
+
+        email_exists = db.session.scalar(
+            select(User).where(User.email == email, User.id != current_user.id)
+        )
+        if email_exists:
+            flash("Email already in use", "warning")
+            return redirect(url_for("auth.profile"))
+
+        user = db.session.scalar(select(User).where(User.id == current_user.id))
+        user.name = name
+        user.email = email
+        user.phone_number = phone_number
+
+        if not user.address:
+            user.address = Address()
+            db.session.add(user.address)
+        user.address.street = request.form.get("street", "").strip()
+        user.address.town_city = request.form.get("town_city", "").strip()
+        user.address.state = request.form.get("state", "").strip()
+        user.address.country = request.form.get("country", "").strip()
+
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        if new_password or confirm_password:
+            if new_password != confirm_password:
+                flash("Passwords do not match", "warning")
+                return redirect(url_for("auth.profile"))
+            if not new_password:
+                flash("Password should not be empty", "warning")
+                return redirect(url_for("auth.profile"))
+            user.set_password(new_password)
+
+        if staff_profile:
+            staff_profile.bio = request.form.get("bio", "").strip()
+            yoe = request.form.get("yoe", "").strip()
+            staff_profile.yoe = int(yoe) if yoe else 0
+            staff_profile.emergency_contact = request.form.get("emergency_contact", "").strip()
+
+        db.session.commit()
+        flash("Profile updated successfully", "success")
+        return redirect(url_for("auth.profile"))
+
+
 @auth.route("/logout")
 @login_required
 def logout():

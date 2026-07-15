@@ -31,6 +31,7 @@
         </ul>
         <hr>
         <ul>
+            <li><a href="{{ url_for('auth.profile') }}">My Profile</a></li>
             <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
         </ul>
         {% elif current_user.role == "trekker" %}
@@ -38,6 +39,7 @@
             <li><a href="{{ url_for('trekker.trekker_dashboard') }}">Dashboard</a></li>
             <li><a href="{{ url_for('trekker.list_treks') }}">Browse Treks</a></li>
             <li><a href="{{ url_for('trekker.my_bookings') }}">My Bookings</a></li>
+            <li><a href="{{ url_for('auth.profile') }}">My Profile</a></li>
             <li><a href="{{ url_for('auth.staff_application') }}">Become Staff</a></li>
             <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
         </ul>

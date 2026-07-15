@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>My Profile</h1>
+    <form action="" method="POST">
+        <label for="name">Name: </label>
+        <input type="text" name="name" value="{{ current_user.name }}" required>
+        <br>
+        <label for="email">Email: </label>
+        <input type="email" name="email" value="{{ current_user.email or '' }}">
+        <br>
+        <label for="phone_number">Phone number: </label>
+        <input type="tel" name="phone_number" value="{{ current_user.phone_number or '' }}">
+        <br>
+        <fieldset>
+            <legend>Address</legend>
+            <label for="street">Street: </label>
+            <input type="text" name="street" value="{{ current_user.address.street or '' }}">
+            <br>
+            <label for="town_city">Town/City: </label>
+            <input type="text" name="town_city" value="{{ current_user.address.town_city or '' }}">
+            <br>
+            <label for="state">State: </label>
+            <input type="text" name="state" value="{{ current_user.address.state or '' }}">
+            <br>
+            <label for="country">Country: </label>
+            <input type="text" name="country" value="{{ current_user.address.country or '' }}">
+            <br>
+        </fieldset>
+
+        <fieldset>
+            <legend>Change password (optional)</legend>
+            <label for="new_password">New password: </label>
+            <input type="password" name="new_password">
+            <br>
+            <label for="confirm_password">Confirm password: </label>
+            <input type="password" name="confirm_password">
+            <br>
+        </fieldset>
+
+        {% if staff_profile %}
+        <fieldset>
+            <legend>Staff Info</legend>
+            <label for="bio">Bio: </label>
+            <input type="text" name="bio" value="{{ staff_profile.bio or '' }}">
+            <br>
+            <label for="yoe">Years of experience: </label>
+            <input type="number" name="yoe" value="{{ staff_profile.yoe or 0 }}">
+            <br>
+            <label for="emergency_contact">Emergency contact: </label>
+            <input type="tel" name="emergency_contact" value="{{ staff_profile.emergency_contact or '' }}">
+            <br>
+        </fieldset>
+        {% endif %}
+
+        <input type="submit" value="Update">
+    </form>
+{% endblock %}
