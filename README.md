@@ -24,4 +24,5 @@ uv run python main.py
 |  | `/booking` | Booking related actions of staff |
 |  | `/trek` | Trek related actions of staff |
 
+Final commit
 ---
