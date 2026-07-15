@@ -29,13 +29,16 @@ def register():
             flash("Name should not be empty", "warning")
             return redirect(url_for("auth.register"))
         username_exists = db.session.scalar(select(User).where(User.username==username))
-        email_exists = db.session.scalar(select(User).where(User.email==email))
         if username_exists:
             flash("Username already in use", "warning")
             return redirect(url_for("auth.register"))
-        if email_exists:
-            flash("Email already in use", "warning")
-            return redirect(url_for("auth.register"))
+        if email:
+            email_exists = db.session.scalar(select(User).where(User.email==email))
+            if email_exists:
+                flash("Email already in use", "warning")
+                return redirect(url_for("auth.register"))
+        else:
+            email = None
         address = Address(
             street=street,
             town_city=town_city,
