@@ -38,6 +38,7 @@
                 <th>Username</th>
                 <th>Name</th>
                 <th>Bio</th>
+                <th>Experience</th>
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Address</th>
@@ -49,6 +50,7 @@
                     <td>{{staff.user.username}}</td>
                     <td>{{staff.user.name}}</td>
                     <td>{{staff.bio}}</td>
+                    <td>{{staff.yoe}}</td>
                     <td>{{staff.user.email}}</td>
                     <td>{{staff.user.phone_number}}</td>
                     <td>{% if staff.user.address %}{{ [staff.user.address.street, staff.user.address.town_city, staff.user.address.state, staff.user.address.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
