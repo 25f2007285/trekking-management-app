@@ -136,13 +136,20 @@ def delete_trek(trek_id):
 @login_required
 @roles_required(["admin"])
 def admin_users():
-    users = db.session.scalars(select(User)).all()
-    # Build a lookup: user_id -> approval_status for staff profiles
+    uname_q = request.args.get("search_uname", "").strip()
+    id_q = request.args.get("search_id", "").strip()
+    stmt = select(User)
+    if uname_q:
+        stmt = stmt.where(User.username.ilike(f"%{uname_q}%"))
+    if id_q:
+        user_id = int(id_q)
+        stmt = stmt.where(User.id == user_id)
+    users = db.session.scalars(stmt).all()
     staff_profiles = db.session.scalars(select(Staff_Profile)).all()
     staff_approval = {sp.user_id: sp.approval_status for sp in staff_profiles}
     for user in users:
         user.staff_approval_status = staff_approval.get(user.id)
-    return render_template("admin/users.html", users=users)
+    return render_template("admin/users.html", users=users, uname_q=uname_q, id_q=id_q)
 
 @admin.route("/staff/all")
 @login_required

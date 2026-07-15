@@ -3,6 +3,16 @@
 <div>
     <h1>All users</h1>
     <div>
+        <form action="{{ url_for('admin.admin_users') }}" method="GET">
+            <label>Search by name: <input type="search" name="search_uname" placeholder="Username" value="{{ name_q or '' }}"></label>
+            <label>Search by ID: <input type="number" name="search_id" placeholder="User ID" value="{{ id_q or '' }}"></label>
+            <button type="submit">Search</button>
+            {% if name_q or id_q %}
+                <a href="{{ url_for('admin.admin_users') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    <div>
         <table>
             <thead>
                 <th>Id</th>
