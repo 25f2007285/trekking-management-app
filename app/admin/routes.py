@@ -71,8 +71,17 @@ def create_trek():
 @login_required
 @roles_required(["admin"])
 def admin_treks():
-    treks = db.session.scalars(select(Trek).order_by(Trek.created_at.desc())).all()
-    return render_template("admin/treks.html", treks=treks)
+    name_q = request.args.get("search_name", "").strip()
+    id_q = request.args.get("search_id", "").strip()
+    stmt = select(Trek).order_by(Trek.created_at.desc())
+
+    if name_q:
+        stmt = stmt.where(Trek.title.ilike(f"%{name_q}%"))
+    if id_q:
+        trek_id = int(id_q)
+        stmt = stmt.where(Trek.id == trek_id)
+    treks = db.session.scalars(stmt).all()
+    return render_template("admin/treks.html", treks=treks, name_q=name_q, id_q=id_q)
 
 @admin.route("/trek/<int:trek_id>/edit", methods=["GET", "POST"])
 @login_required
