@@ -13,19 +13,17 @@
             <h1 class="navbar-brand mb-0">Trek Manager</h1>
             <ul class="nav">
                 {% if current_user.role == "admin" %}
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}">Admin Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_treks') }}">Treks</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_users') }}">Users</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_staffs') }}">Staff</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.admin_bookings') }}">Bookings</a></li>
                 {% elif current_user.role == "staff" %}
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('staff.staff_dashboard') }}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('staff.staff_dashboard') }}">Staff Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.trekker_dashboard') }}">Trek Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.list_treks') }}">Browse Treks</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.my_bookings') }}">My Bookings</a></li>
                 {% elif current_user.role == "trekker" %}
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.trekker_dashboard') }}">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.list_treks') }}">Browse Treks</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('trekker.my_bookings') }}">My Bookings</a></li>
                 {% endif %}
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile</a></li>
