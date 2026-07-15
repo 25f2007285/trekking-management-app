@@ -71,6 +71,34 @@ def staff_approve_booking(booking_id):
     flash(f"Approved booking for {booking.user.name}", "success")
     return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
 
+@staff.route("/booking/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+@roles_required(["staff"])
+def staff_cancel_booking(booking_id):
+    booking = db.session.scalar(select(Booking).where(Booking.id == booking_id))
+    if not booking:
+        flash("Booking not found", "warning")
+        return redirect(url_for("staff.staff_dashboard"))
+
+    assignment = db.session.scalar(
+        select(Trek_Staff).where(
+            Trek_Staff.trek_id == booking.trek_id,
+            Trek_Staff.user_id == current_user.id,
+        )
+    )
+    if not assignment:
+        flash("You are not assigned to this trek", "warning")
+        return redirect(url_for("staff.staff_dashboard"))
+
+    if booking.status not in ("pending", "approved"):
+        flash("Booking is not in pending or approved status", "info")
+        return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
+
+    booking.status = "cancelled"
+    db.session.commit()
+    flash(f"Cancelled booking for {booking.user.name}", "info")
+    return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
+
 @staff.route("/trek/<int:trek_id>/details", methods=["GET", "POST"])
 @login_required
 @roles_required(["staff"])

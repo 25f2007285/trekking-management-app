@@ -361,3 +361,19 @@ def complete_booking(booking_id):
     db.session.commit()
     flash(f"Completed booking", "success")
     return redirect(url_for("admin.admin_bookings"))
+
+@admin.route("/booking/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+@roles_required(["admin"])
+def cancel_booking(booking_id):
+    booking = db.session.scalar(select(Booking).where(Booking.id == booking_id))
+    if not booking:
+        flash("Booking not found", "warning")
+        return redirect(url_for("admin.admin_bookings"))
+    if booking.status not in ("pending", "approved"):
+        flash("Booking is not in pending or approved status", "info")
+        return redirect(url_for("admin.admin_bookings"))
+    booking.status = "cancelled"
+    db.session.commit()
+    flash(f"Cancelled booking", "info")
+    return redirect(url_for("admin.admin_bookings"))

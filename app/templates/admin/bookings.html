@@ -26,9 +26,15 @@
                         <form action="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
                             <button type="submit">Approve</button>
                         </form>
+                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Cancel</button>
+                        </form>
                     {% elif booking.status == "approved" %}
                         <form action="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
                             <button type="submit">Complete</button>
+                        </form>
+                        <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" style="display:inline">
+                            <button type="submit">Cancel</button>
                         </form>
                     {% endif %}
                 </td>
