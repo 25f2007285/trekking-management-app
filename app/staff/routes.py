@@ -125,6 +125,15 @@ def trek_details(trek_id):
         new_status = request.form.get("status", "").strip()
         if new_status in {"open", "close", "completed"}:
             trek.status = new_status
+            if new_status == "completed":
+                bookings = db.session.scalars(
+                    select(Booking).where(
+                        Booking.trek_id == trek.id,
+                        Booking.status.in_(["approved", "pending"])
+                    )
+                ).all()
+                for b in bookings:
+                    b.status = "completed" if b.status == "approved" else "cancelled"
         else:
             flash("Invalid status", "error")
             return redirect(url_for("staff.trek_details", trek_id=trek.id))
