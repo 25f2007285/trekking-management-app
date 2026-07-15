@@ -1,36 +1,51 @@
 {% extends 'base.html' %}
 {% block content %}
-    <form action="" method="POST">
-        <label for="username">Username: </label>
-        <input type="text" name="username" required>
-        <br>
-        <label for="password">Password: </label>
-        <input type="password" name="password" required>
-        <br>
-        <label for="name">Name: </label>
-        <input type="text" name="name" required>
-        <br>
-        <label for="email">Email: </label>
-        <input type="email" name="email">
-        <br>
-        <label for="phone_number">Phone number: </label>
-        <input type="tel" name="phone_number">
-        <br>
-        <fieldset>
-            <legend>Address</legend>
-            <label for="street">Street: </label>
-            <input type="text" name="street">
-            <br>
-            <label for="town_city">Town/City: </label>
-            <input type="text" name="town_city">
-            <br>
-            <label for="state">State: </label>
-            <input type="text" name="state">
-            <br>
-            <label for="country">Country: </label>
-            <input type="text" name="country">
-            <br>
-        </fieldset>
-        <input type="submit" value="Submit">
-    </form>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-6">
+            <h3>Register</h3>
+            <form action="" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" id="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" id="password" required>
+                </div>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" name="name" id="name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" id="email">
+                </div>
+                <div class="mb-3">
+                    <label for="phone_number" class="form-label">Phone number</label>
+                    <input type="tel" class="form-control" name="phone_number" id="phone_number">
+                </div>
+                <h5 class="mt-4">Address</h5>
+                <div class="mb-3">
+                    <label for="street" class="form-label">Street</label>
+                    <input type="text" class="form-control" name="street" id="street">
+                </div>
+                <div class="mb-3">
+                    <label for="town_city" class="form-label">Town/City</label>
+                    <input type="text" class="form-control" name="town_city" id="town_city">
+                </div>
+                <div class="mb-3">
+                    <label for="state" class="form-label">State</label>
+                    <input type="text" class="form-control" name="state" id="state">
+                </div>
+                <div class="mb-3">
+                    <label for="country" class="form-label">Country</label>
+                    <input type="text" class="form-control" name="country" id="country">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Submit</button>
+            </form>
+            <p class="text-center mt-3">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+        </div>
+    </div>
+</div>
 {% endblock %}
