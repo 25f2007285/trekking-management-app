@@ -22,12 +22,20 @@ def list_treks():
         .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
         .subquery()
     )
-    treks = db.session.scalars(
+    stmt = (
         select(Trek)
-        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids)))
-        .order_by(Trek.start_date)
-    ).all()
-    return render_template("trekker/treks.html", treks=treks)
+        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids))))
+    diff_q = request.args.get("difficulty", "").strip()
+    loc_q = request.args.get("location", "").strip()
+    if diff_q:
+        stmt = stmt.where(Trek.difficulty == diff_q)
+    if loc_q:
+        stmt = stmt.join(Trek.location).where(
+            Address.town_city.ilike(f"%{loc_q}%")
+        )
+    treks = db.session.scalars(stmt.order_by(Trek.start_date)).all()
+    return render_template("trekker/treks.html", treks=treks,
+                           diff_q=diff_q, loc_q=loc_q)
 
 @trekker.route("/treks/<int:trek_id>/book", methods=["POST"])
 @login_required

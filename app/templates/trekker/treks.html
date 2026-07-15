@@ -5,6 +5,26 @@
     <h1>Available Treks</h1>
 </div>
 <div>
+    <form action="{{ url_for('trekker.list_treks') }}" method="GET">
+        <label>Difficulty:
+            <select name="difficulty">
+                <option value="">All</option>
+                <option value="easy" {% if diff_q == 'easy' %}selected{% endif %}>Easy</option>
+                <option value="moderate" {% if diff_q == 'moderate' %}selected{% endif %}>Moderate</option>
+                <option value="hard" {% if diff_q == 'hard' %}selected{% endif %}>Hard</option>
+                <option value="extreme" {% if diff_q == 'extreme' %}selected{% endif %}>Extreme</option>
+            </select>
+        </label>
+        <label>Location (city/town):
+            <input type="search" name="location" placeholder="Town or city" value="{{ loc_q or '' }}">
+        </label>
+        <button type="submit">Search</button>
+        {% if diff_q or loc_q %}
+            <a href="{{ url_for('trekker.list_treks') }}">Clear</a>
+        {% endif %}
+    </form>
+</div>
+<div>
     <table>
         <thead>
             <th>Title</th>
@@ -37,7 +57,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">No treks available right now.</td>
+                <td colspan="8">{% if diff_q or loc_q %}No treks match your filters.{% else %}No treks available right now.{% endif %}</td>
             </tr>
         {% endfor %}
     </table>
