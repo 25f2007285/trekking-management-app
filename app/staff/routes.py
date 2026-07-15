@@ -23,7 +23,7 @@ def staff_dashboard():
         counts = dict(
             db.session.execute(
                 select(Booking.trek_id, func.count(Booking.id))
-                .where(Booking.trek_id.in_([t.id for t in treks]))
+                .where(Booking.trek_id.in_([t.id for t in treks]), Booking.status=="approved")
                 .group_by(Booking.trek_id)
             ).all()
         )
@@ -114,7 +114,7 @@ def trek_details(trek_id):
 
     bookings = db.session.scalars(
         select(Booking)
-        .where(Booking.trek_id == trek.id)
+        .where(Booking.trek_id == trek.id, Booking.status != "cancelled")
         .order_by(Booking.created_at.desc())
     ).all()
 
