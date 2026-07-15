@@ -1,2 +1,2 @@
 Trekking management app
-Milestone 5
+Milestone 6
