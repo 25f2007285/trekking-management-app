@@ -338,11 +338,18 @@ def approve_booking(booking_id):
     if booking.status != "pending":
         flash("Booking is not in pending status", "info")
         return redirect(url_for("admin.admin_bookings"))
+    if booking.trek.status != "open":
+        flash("Cannot approve - trek is not accepting bookings", "warning")
+        return redirect(url_for("admin.admin_bookings"))
     if booking.trek.remaining_slots() <= 0:
         flash("Cannot approve - trek is fully booked", "warning")
         return redirect(url_for("admin.admin_bookings"))
     booking.status = "approved"
     db.session.commit()
+    if booking.trek.remaining_slots() <= 0:
+        booking.trek.status = "close"
+        db.session.commit()
+        flash(f"All slots filled - trek closed", "info")
     flash(f"Approved booking", "success")
     return redirect(url_for("admin.admin_bookings"))
 
