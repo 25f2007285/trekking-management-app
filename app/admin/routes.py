@@ -197,6 +197,7 @@ def approve_staff(profile_id):
         return redirect(url_for("admin.admin_staffs"))
     profile.approval_status = True
     profile.approved_by = current_user.id
+    profile.user.role = "staff"
     db.session.commit()
     flash(f"Approved {profile.user.name} as staff", "success")
     return redirect(url_for("admin.admin_staffs"))

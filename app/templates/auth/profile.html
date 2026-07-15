@@ -38,6 +38,9 @@
         </fieldset>
 
         {% if staff_profile %}
+        {% if not staff_profile.approval_status %}
+        <p>Staff application pending approval</p>
+        {% endif %}
         <fieldset>
             <legend>Staff Info</legend>
             <label for="bio">Bio: </label>

@@ -105,25 +105,21 @@ def staff_application():
         emergency_contact = request.form.get("emergency_contact", "").strip()
         profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.user_id == current_user.id))
         if profile:
-            flash("You have already applied")
-            return redirect(url_for("staff.staff_dashboard"))
+            flash("You have already applied", "info")
+            return redirect(url_for("auth.profile"))
         new_profile = Staff_Profile(bio=bio, yoe=yoe, emergency_contact=emergency_contact, user_id=current_user.id,)
         db.session.add(new_profile)
-        user = db.session.scalar(select(User).where(User.id==current_user.id))
-        user.role = "staff"
         db.session.commit()
 
-        login_user(user)
-        return redirect(url_for("staff.staff_dashboard"))
+        flash("Staff application submitted", "info")
+        return redirect(url_for("auth.profile"))
 
 @auth.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    staff_profile = None
-    if current_user.role == "staff":
-        staff_profile = db.session.scalar(
-            select(Staff_Profile).where(Staff_Profile.user_id == current_user.id)
-        )
+    staff_profile = db.session.scalar(
+        select(Staff_Profile).where(Staff_Profile.user_id == current_user.id)
+    )
 
     if request.method == "GET":
         return render_template("auth/profile.html", staff_profile=staff_profile)
