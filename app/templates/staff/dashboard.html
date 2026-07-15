@@ -1,25 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div>
-    <h1>Staff dashboard</h1>
-    <h2>Welcome, {{current_user.name}}</h2>
-    {%if not is_approved %}
-    <p>
-        Approval pending
-    </p>
-    {% else %}
-    <div>
-        <h3>Total Assigned: {{ treks|length }}</h3>
-        <h3>Upcoming: {{ n_upcoming }}</h3>
-        <h3>Completed: {{ n_completed }}</h3>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>Staff Dashboard</h3>
+            <p class="text-muted mb-0">Welcome, {{current_user.name}}</p>
+        </div>
     </div>
-    
-    <div>
-        <h2>My Treks</h2>
-        <table>
-            <thead>
-                <th>Id</th>
+
+    <div class="mb-4">
+        <span class="me-4"><strong>Total Assigned:</strong> {{ treks|length }}</span>
+        <span class="me-4"><strong>Upcoming:</strong> {{ n_upcoming }}</span>
+        <span><strong>Completed:</strong> {{ n_completed }}</span>
+    </div>
+    <h5 class="mb-3">My Treks</h5>
+    <table class="table table-hover">
+            <thead class="table-light">
+            <tr>
+                <th>#</th>
                 <th>Title</th>
                 <th>Difficulty</th>
                 <th>Status</th>
@@ -28,7 +27,8 @@
                 <th>Start date</th>
                 <th>End date</th>
                 <th>Location</th>
-                <th>Actions</th>
+                <th></th>
+            </tr>
             </thead>
             {% for trek in treks %}
                 <tr>
@@ -42,18 +42,14 @@
                     <td>{{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                     <td>
-                        <a href="{{ url_for('staff.trek_details', trek_id=trek.id) }}">Details</a>
+                        <a href="{{ url_for('staff.trek_details', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="10">No treks assigned</td>
+                    <td colspan="10" class="text-center text-muted">No treks assigned yet.</td>
                 </tr>
             {% endfor %}
         </table>
     </div>
-    {% endif %}
-</div>
-
-
 {% endblock %}
