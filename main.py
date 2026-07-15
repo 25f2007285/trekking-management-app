@@ -4,7 +4,7 @@ from sqlalchemy import select
 from dotenv import load_dotenv
 import os
 
-load_dotenv()
+load_dotenv(dotenv_path=".env.example")
 
 app = create_app()
 with app.app_context():
