@@ -1,6 +1,6 @@
 from flask_login import UserMixin
 from app import db
-from app import bcrpyt
+from app import bcrypt
 class User(db.Model, UserMixin):
     __tablename__ = 'User'
     id = db.Column(db.Integer, primary_key=True)
@@ -32,7 +32,7 @@ class User(db.Model, UserMixin):
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
 
     def set_password(self, pswd):
-        self.password_hash = bcrpyt.generate_password_hash(pswd).decode("utf-8")
+        self.password_hash = bcrypt.generate_password_hash(pswd).decode("utf-8")
     
     def check_password(self, pswd):
-        return bcrpyt.check_password_hash(self.password_hash, pswd)
+        return bcrypt.check_password_hash(self.password_hash, pswd)

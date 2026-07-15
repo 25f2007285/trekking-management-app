@@ -7,7 +7,7 @@ from config import Config
 
 db = SQLAlchemy()
 login_manager = LoginManager()
-bcrpyt = Bcrypt()
+bcrypt = Bcrypt()
 
 @login_manager.user_loader
 def load_user(id):
@@ -19,7 +19,7 @@ def create_app():
     app.config.from_object(Config)
     db.init_app(app)
     login_manager.init_app(app)
-    bcrpyt.init_app(app)
+    bcrypt.init_app(app)
     from .admin import admin
     from .auth import auth
     from .trekker import trekker
