@@ -13,7 +13,7 @@ class User(db.Model, UserMixin):
         name="user_role",
         validate_strings=True
     ), nullable=False, server_default="trekker")
-    email = db.Column(db.String, unique=True)
+    email = db.Column(db.String, unique=True, nullable=True)
     password_hash = db.Column(db.String, nullable=False)
     phone_number = db.Column(db.String)
     address_id = db.Column(db.Integer, db.ForeignKey("Address.id"))
