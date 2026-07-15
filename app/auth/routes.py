@@ -56,6 +56,7 @@ def register():
         db.session.add(user)
         db.session.commit()
         flash("Registered successfully", "success")
+        logout_user()
         return redirect(url_for("auth.login"))
     
 @auth.route("/login", methods=["GET","POST"])
