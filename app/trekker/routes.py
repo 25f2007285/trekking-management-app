@@ -10,13 +10,22 @@ from app import db
 @login_required
 @roles_required(["trekker", "staff"])
 def trekker_dashboard():
-    return render_template("trekker/dashboard.html")
+    booked_trek_ids = (
+        select(Booking.trek_id)
+        .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
+        .subquery()
+    )
+    stmt = (
+        select(Trek)
+        .where(Trek.status == "open", (Trek.id.notin_(booked_trek_ids)))
+    )
+    treks = db.session.scalars(stmt.order_by(Trek.start_date)).all()
+    return render_template("trekker/dashboard.html", treks=treks)
 
 @trekker.route("/treks")
 @login_required
 @roles_required(["trekker", "staff"])
 def list_treks():
-    # Subquery of trek IDs the current user has already booked
     booked_trek_ids = (
         select(Booking.trek_id)
         .where(Booking.user_id == current_user.id, Booking.status != "cancelled")
