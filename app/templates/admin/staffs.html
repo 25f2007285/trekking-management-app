@@ -3,9 +3,19 @@
 <div>
     <h1>Pending applications</h1>
     <div>
+        <form action="{{ url_for('admin.admin_staffs') }}" method="GET">
+            <label>Search by username: <input type="search" name="search_uname" placeholder="Username" value="{{ uname_q or '' }}"></label>
+            <label>Search by ID: <input type="number" name="search_id" placeholder="User ID" value="{{ id_q or '' }}"></label>
+            <button type="submit">Search</button>
+            {% if uname_q or id_q %}
+                <a href="{{ url_for('admin.admin_staffs') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    <div>
         <table>
             <thead>
-                <th>Id</th>
+                <th>User id</th>
                 <th>Username</th>
                 <th>Name</th>
                 <th>Bio</th>
@@ -15,7 +25,7 @@
             </thead>
             {% for appl in pendings %}
             <tr>
-                <td>{{appl.id}}</td>
+                <td>{{appl.user.id}}</td>
                 <td>{{appl.user.username}}</td>
                 <td>{{appl.user.name}}</td>
                 <td>{{appl.bio}}</td>
@@ -31,6 +41,16 @@
 </div>
 <div>
     <h1>All staffs</h1>
+    <div>
+        <form action="{{ url_for('admin.admin_staffs') }}" method="GET">
+            <label>Search by username: <input type="search" name="search_uname" placeholder="Username" value="{{ uname_q or '' }}"></label>
+            <label>Search by ID: <input type="number" name="search_id" placeholder="User ID" value="{{ id_q or '' }}"></label>
+            <button type="submit">Search</button>
+            {% if uname_q or id_q %}
+                <a href="{{ url_for('admin.admin_staffs') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
     <div>
         <table>
             <thead>

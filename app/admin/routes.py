@@ -155,9 +155,27 @@ def admin_users():
 @login_required
 @roles_required(["admin"])
 def admin_staffs():
-    staffs = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==1)).all()
-    pendings = db.session.scalars(select(Staff_Profile).where(Staff_Profile.approval_status==0)).all()
-    return render_template("admin/staffs.html", pendings=pendings, staffs=staffs)
+    uname_q = request.args.get("search_uname", "").strip()
+    id_q = request.args.get("search_id", "").strip()
+
+    pending_stmt = select(Staff_Profile).where(Staff_Profile.approval_status == 0)
+    staff_stmt = select(Staff_Profile).where(Staff_Profile.approval_status == 1)
+
+    if uname_q or id_q:
+        pending_stmt = pending_stmt.join(Staff_Profile.user)
+        staff_stmt = staff_stmt.join(Staff_Profile.user)
+    if uname_q:
+        pending_stmt = pending_stmt.where(User.username.ilike(f"%{uname_q}%"))
+        staff_stmt = staff_stmt.where(User.username.ilike(f"%{uname_q}%"))
+    if id_q:
+        user_id = int(id_q)
+        pending_stmt = pending_stmt.where(User.id == user_id)
+        staff_stmt = staff_stmt.where(User.id == user_id)
+
+    pendings = db.session.scalars(pending_stmt).all()
+    staffs = db.session.scalars(staff_stmt).all()
+    return render_template("admin/staffs.html", pendings=pendings, staffs=staffs,
+                           uname_q=uname_q, id_q=id_q)
 
 @admin.route("/staff/<int:profile_id>")
 @login_required
