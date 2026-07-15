@@ -28,6 +28,7 @@
                 <th>Start date</th>
                 <th>End date</th>
                 <th>Location</th>
+                <th>Actions</th>
             </thead>
             {% for trek in treks %}
                 <tr>
@@ -40,10 +41,13 @@
                     <td>{{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
+                    <td>
+                        <a href="{{ url_for('staff.edit_trek', trek_id=trek.id) }}">Edit</a>
+                    </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="9">No treks assigned</td>
+                    <td colspan="10">No treks assigned</td>
                 </tr>
             {% endfor %}
         </table>

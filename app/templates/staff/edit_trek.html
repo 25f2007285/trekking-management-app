@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div>
+    <h1>Edit trek</h1>
+    <p><strong>Trek:</strong> {{ trek.title }}</p>
+    <form action="" method="POST">
+        <p><strong>Difficulty:</strong> {{ trek.difficulty }}</p>
+        <p><strong>Start:</strong> {{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>End:</strong> {{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>Location:</strong> {% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</p>
+        <p><strong>Created by:</strong> {% if trek.created_by %}{{ trek.created_by.name }}{% else %}-{% endif %}</p>
+        <p><strong>Description:</strong> {{ trek.description or '-' }}</p>
+        <hr>
+        <label for="status">Status:</label>
+        <select name="status" id="">
+            <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
+            <option value="close" {% if trek.status == 'close' %}selected{% endif %}>Close</option>
+            <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <br>
+        <label for="slots">Total slots:</label>
+        <input type="number" name="slots" value="{{ trek.total_slots }}" required>
+        <br>
+        <input type="submit" value="Update">
+    </form>
+</div>
+<div>
+    <a href="{{ url_for('staff.staff_dashboard') }}">Back to dashboard</a>
+</div>
+
+{% endblock %}

@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from sqlalchemy import select, func
 from datetime import datetime
@@ -38,3 +38,40 @@ def staff_dashboard():
                            treks=treks,
                            n_upcoming=n_upcoming,
                            n_completed=n_completed)
+
+@staff.route("/trek/<int:trek_id>/edit", methods=["GET", "POST"])
+@login_required
+@roles_required(["staff"])
+def edit_trek(trek_id):
+    trek = db.session.scalar(
+        select(Trek)
+        .join(Trek_Staff, Trek.id == Trek_Staff.trek_id)
+        .where(Trek.id == trek_id, Trek_Staff.user_id == current_user.id)
+    )
+    if not trek:
+        flash("Trek not found or you are not assigned to it", "warning")
+        return redirect(url_for("staff.staff_dashboard"))
+
+    if request.method == "GET":
+        return render_template("staff/edit_trek.html", trek=trek)
+
+    if request.method == "POST":
+        new_status = request.form.get("status", "").strip()
+        if new_status in {"open", "close", "completed"}:
+            trek.status = new_status
+        else:
+            flash("Invalid status", "error")
+            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+
+        total_slots = request.form.get("slots", "").strip()
+        if not total_slots:
+            flash("Mention the total slots", "warning")
+            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+        if int(total_slots) < 1:
+            flash("Total slots must be at least 1", "error")
+            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+
+        trek.total_slots = int(total_slots)
+        db.session.commit()
+        flash(f'Updated trek', "success")
+        return redirect(url_for("staff.staff_dashboard"))
