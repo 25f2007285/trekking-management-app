@@ -27,6 +27,7 @@ class User(db.Model, UserMixin):
         ))
     blacklisted = db.Column(db.Boolean, default=False)
     address = db.relationship("Address")
+    staff_profile = db.relationship("Staff_Profile", back_populates="user", uselist=False, foreign_keys="Staff_Profile.user_id")
     bookings = db.relationship("Booking", back_populates="user")
     created_at = db.Column(db.DateTime, server_default=db.func.now(), nullable=False)
 
