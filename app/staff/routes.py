@@ -39,10 +39,10 @@ def staff_dashboard():
                            n_upcoming=n_upcoming,
                            n_completed=n_completed)
 
-@staff.route("/trek/<int:trek_id>/edit", methods=["GET", "POST"])
+@staff.route("/trek/<int:trek_id>/details", methods=["GET", "POST"])
 @login_required
 @roles_required(["staff"])
-def edit_trek(trek_id):
+def trek_details(trek_id):
     trek = db.session.scalar(
         select(Trek)
         .join(Trek_Staff, Trek.id == Trek_Staff.trek_id)
@@ -52,8 +52,14 @@ def edit_trek(trek_id):
         flash("Trek not found or you are not assigned to it", "warning")
         return redirect(url_for("staff.staff_dashboard"))
 
+    bookings = db.session.scalars(
+        select(Booking)
+        .where(Booking.trek_id == trek.id)
+        .order_by(Booking.created_at.desc())
+    ).all()
+
     if request.method == "GET":
-        return render_template("staff/edit_trek.html", trek=trek)
+        return render_template("staff/trek_details.html", trek=trek, bookings=bookings)
 
     if request.method == "POST":
         new_status = request.form.get("status", "").strip()
@@ -61,15 +67,15 @@ def edit_trek(trek_id):
             trek.status = new_status
         else:
             flash("Invalid status", "error")
-            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+            return redirect(url_for("staff.trek_details", trek_id=trek.id))
 
         total_slots = request.form.get("slots", "").strip()
         if not total_slots:
             flash("Mention the total slots", "warning")
-            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+            return redirect(url_for("staff.trek_details", trek_id=trek.id))
         if int(total_slots) < 1:
             flash("Total slots must be at least 1", "error")
-            return redirect(url_for("staff.edit_trek", trek_id=trek.id))
+            return redirect(url_for("staff.trek_details", trek_id=trek.id))
 
         trek.total_slots = int(total_slots)
         db.session.commit()

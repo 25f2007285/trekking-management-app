@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div>
+    <h1>Trek Details</h1>
+    <p><strong>Trek:</strong> {{ trek.title }}</p>
+    <p><strong>Difficulty:</strong> {{ trek.difficulty }}</p>
+    <p><strong>Start:</strong> {{ trek.start_date.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><strong>End:</strong> {{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><strong>Location:</strong> {% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</p>
+    <p><strong>Created by:</strong> {% if trek.created_by %}{{ trek.created_by.name }}{% else %}-{% endif %}</p>
+    <p><strong>Description:</strong> {{ trek.description or '-' }}</p>
+    <hr>
+
+    <h2>Edit Trek</h2>
+    <form action="" method="POST">
+        <label for="status">Status:</label>
+        <select name="status" id="">
+            <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
+            <option value="close" {% if trek.status == 'close' %}selected{% endif %}>Close</option>
+            <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <br>
+        <label for="slots">Total slots:</label>
+        <input type="number" name="slots" value="{{ trek.total_slots }}" required>
+        <br>
+        <input type="submit" value="Update">
+    </form>
+</div>
+
+<hr>
+
+<div>
+    <h2>Participants ({{ bookings|length }})</h2>
+    <table>
+        <thead>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Booked at</th>
+        </thead>
+        {% for b in bookings %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ b.user.name }}</td>
+                <td>{{ b.user.email }}</td>
+                <td>{{ b.user.phone_number or '-' }}</td>
+                <td>{{ b.status }}</td>
+                <td>{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No participants yet.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div>
+    <a href="{{ url_for('staff.staff_dashboard') }}">Back to dashboard</a>
+</div>
+
+{% endblock %}

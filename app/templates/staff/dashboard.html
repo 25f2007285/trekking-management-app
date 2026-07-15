@@ -42,7 +42,7 @@
                     <td>{{ trek.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
                     <td>{% if trek.location %}{{ [trek.location.street, trek.location.town_city, trek.location.state, trek.location.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
                     <td>
-                        <a href="{{ url_for('staff.edit_trek', trek_id=trek.id) }}">Edit</a>
+                        <a href="{{ url_for('staff.trek_details', trek_id=trek.id) }}">Details</a>
                     </td>
                 </tr>
             {% else %}
