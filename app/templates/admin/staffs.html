@@ -1,60 +1,87 @@
 {% extends 'base.html' %}
 {% block content %}
-<div>
-    <h1>Pending applications</h1>
-    <div>
-        <form action="{{ url_for('admin.admin_staffs') }}" method="GET">
-            <label>Search by username: <input type="search" name="search_uname" placeholder="Username" value="{{ uname_q or '' }}"></label>
-            <label>Search by ID: <input type="number" name="search_id" placeholder="User ID" value="{{ id_q or '' }}"></label>
-            <button type="submit">Search</button>
-            {% if uname_q or id_q %}
-                <a href="{{ url_for('admin.admin_staffs') }}">Clear</a>
-            {% endif %}
-        </form>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>Pending applications</h3>
+            <p class="text-muted mb-0">Review staff applications</p>
+        </div>
     </div>
-    <div>
-        <table>
-            <thead>
-                <th>User id</th>
+    <form action="{{ url_for('admin.admin_staffs') }}" method="GET" class="row g-3 mb-4">
+        <div class="col-auto">
+            <input type="search" class="form-control" name="search_uname" placeholder="Search by username" value="{{ uname_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <input type="number" class="form-control" name="search_id" placeholder="User ID" value="{{ id_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+        </div>
+        {% if uname_q or id_q %}
+        <div class="col-auto">
+            <a href="{{ url_for('admin.admin_staffs') }}" class="btn btn-outline-danger">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
                 <th>Username</th>
                 <th>Name</th>
                 <th>Bio</th>
                 <th>Experience</th>
                 <th>Date</th>
                 <th>Actions</th>
-            </thead>
-            {% for appl in pendings %}
-            <tr>
-                <td>{{appl.user.id}}</td>
-                <td>{{appl.user.username}}</td>
-                <td>{{appl.user.name}}</td>
-                <td>{{appl.bio}}</td>
-                <td>{{appl.yoe}}</td>
-                <td>{{appl.created_at}}</td>
-                <td>
-                    <a href="{{ url_for('admin.staff_detail', profile_id=appl.id) }}">Review</a>
-                </td>
             </tr>
-            {% endfor %}
-        </table>
-    </div>
+        </thead>
+        {% for appl in pendings %}
+        <tr>
+            <td>{{appl.user.id}}</td>
+            <td>{{appl.user.username}}</td>
+            <td>{{appl.user.name}}</td>
+            <td>{{appl.bio}}</td>
+            <td>{{appl.yoe}}</td>
+            <td>{{appl.created_at}}</td>
+            <td>
+                <a href="{{ url_for('admin.staff_detail', profile_id=appl.id) }}" class="btn btn-sm btn-outline-primary">Review</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center text-muted">No pending applications.</td>
+        </tr>
+        {% endfor %}
+    </table>
 </div>
-<div>
-    <h1>All staffs</h1>
-    <div>
-        <form action="{{ url_for('admin.admin_staffs') }}" method="GET">
-            <label>Search by username: <input type="search" name="search_uname" placeholder="Username" value="{{ uname_q or '' }}"></label>
-            <label>Search by ID: <input type="number" name="search_id" placeholder="User ID" value="{{ id_q or '' }}"></label>
-            <button type="submit">Search</button>
-            {% if uname_q or id_q %}
-                <a href="{{ url_for('admin.admin_staffs') }}">Clear</a>
-            {% endif %}
-        </form>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>All Staff</h3>
+            <p class="text-muted mb-0">Manage registered staff members</p>
+        </div>
     </div>
-    <div>
-        <table>
-            <thead>
-                <th>Id</th>
+    <form action="{{ url_for('admin.admin_staffs') }}" method="GET" class="row g-3 mb-4">
+        <div class="col-auto">
+            <input type="search" class="form-control" name="search_uname" placeholder="Search by username" value="{{ uname_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <input type="number" class="form-control" name="search_id" placeholder="User ID" value="{{ id_q or '' }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+        </div>
+        {% if uname_q or id_q %}
+        <div class="col-auto">
+            <a href="{{ url_for('admin.admin_staffs') }}" class="btn btn-outline-danger">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
                 <th>Username</th>
                 <th>Name</th>
                 <th>Bio</th>
@@ -63,21 +90,25 @@
                 <th>Phone</th>
                 <th>Address</th>
                 <th>Status</th>
-            </thead>
-            {% for staff in staffs %}
-                <tr>
-                    <td>{{staff.user.id}}</td>
-                    <td>{{staff.user.username}}</td>
-                    <td>{{staff.user.name}}</td>
-                    <td>{{staff.bio}}</td>
-                    <td>{{staff.yoe}}</td>
-                    <td>{{staff.user.email}}</td>
-                    <td>{{staff.user.phone_number}}</td>
-                    <td>{% if staff.user.address %}{{ [staff.user.address.street, staff.user.address.town_city, staff.user.address.state, staff.user.address.country] | select('!=', '') | join(', ') }}{% else %}-{% endif %}</td>
-                    <td>{{staff.user.status}}{% if staff.user.blacklisted %} (blacklisted){% endif %}</td>
-                </tr>
-            {% endfor %}
-        </table>
-    </div>
+            </tr>
+        </thead>
+        {% for staff in staffs %}
+        <tr>
+            <td>{{staff.user.id}}</td>
+            <td>{{staff.user.username}}</td>
+            <td>{{staff.user.name}}</td>
+            <td>{{staff.bio}}</td>
+            <td>{{staff.yoe}}</td>
+            <td>{{staff.user.email}}</td>
+            <td>{{staff.user.phone_number}}</td>
+            <td>{% if staff.user.address %}{{ [staff.user.address.street, staff.user.address.town_city, staff.user.address.state, staff.user.address.country] | select('!=', '') | join(', ') }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+            <td>{{staff.user.status}}{% if staff.user.blacklisted %} <span class="badge bg-dark">blacklisted</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="9" class="text-center text-muted">No staff found.</td>
+        </tr>
+        {% endfor %}
+    </table>
 </div>
 {% endblock %}
