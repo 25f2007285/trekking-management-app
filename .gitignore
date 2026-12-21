@@ -9,3 +9,20 @@ wheels/
 # Virtual environments
 .venv
 instance
+
+# Environment / secrets (never commit real values - .env.example is the template)
+.env
+.env.*
+!.env.example
+.flaskenv
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Tooling caches
+.pytest_cache/
+.coverage
+htmlcov/

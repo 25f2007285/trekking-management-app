@@ -30,7 +30,12 @@
                 {% if current_user.role == "trekker" and not current_user.staff_profile %}
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.staff_application') }}">Become Staff</a></li>
                 {% endif %}
-                <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                <li class="nav-item">
+                    <form action="{{ url_for('auth.logout') }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="nav-link text-danger btn btn-link">Logout</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </nav>
@@ -38,9 +43,10 @@
 
     <div class="container">
         {% for cat, msg in get_flashed_messages(with_categories=true) %}
-        <div class="alert alert-{{ cat if cat in ['success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show" role="alert">
+        {% set alert_cat = {'error': 'danger', 'danger': 'danger', 'success': 'success', 'warning': 'warning', 'info': 'info'}.get(cat, 'info') %}
+        <div class="alert alert-{{ alert_cat }} alert-dismissible fade show" role="alert">
             {{ msg }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
         {% block content %}

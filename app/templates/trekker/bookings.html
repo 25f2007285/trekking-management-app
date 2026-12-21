@@ -36,6 +36,7 @@
                 <td>
                     {% if booking.status in ("pending", "approved") %}
                     <form action="{{ url_for('trekker.cancel_booking', booking_id=booking.id) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                     </form>
                     {% endif %}

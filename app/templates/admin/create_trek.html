@@ -6,6 +6,7 @@
         <div class="col-8">
             <h3>Create Trek</h3>
             <form action="" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input type="text" class="form-control" name="title" required>

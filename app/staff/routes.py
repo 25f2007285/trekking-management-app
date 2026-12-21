@@ -5,6 +5,7 @@ from datetime import datetime
 from . import staff
 from app.decorators import roles_required
 from app import db
+from app.booking_ops import approve_booking_atomic
 from app.models import Staff_Profile, Trek, Trek_Staff, Booking
 
 @staff.route("/dashboard")
@@ -12,6 +13,9 @@ from app.models import Staff_Profile, Trek, Trek_Staff, Booking
 @roles_required(["staff"])
 def staff_dashboard():
     profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.user_id == current_user.id))
+    if profile is None or not profile.approval_status:
+        flash("Your staff profile is missing or not approved yet. Contact the admin.", "warning")
+        return redirect(url_for("auth.profile"))
     treks = db.session.scalars(
         select(Trek)
         .join(Trek_Staff, Trek.id == Trek_Staff.trek_id)
@@ -34,7 +38,6 @@ def staff_dashboard():
     n_upcoming = sum(1 for t in treks if t.start_date > now)
     n_completed = sum(1 for t in treks if t.status == "completed")
     return render_template("staff/dashboard.html",
-                           is_approved=profile.approval_status,
                            treks=treks,
                            n_upcoming=n_upcoming,
                            n_completed=n_completed)
@@ -58,28 +61,25 @@ def staff_approve_booking(booking_id):
         flash("You are not assigned to this trek", "warning")
         return redirect(url_for("staff.staff_dashboard"))
 
-    if booking.status != "pending":
+    result, trek_id, closed = approve_booking_atomic(booking_id)
+    if result == "not_found":
+        flash("Booking not found", "warning")
+        return redirect(url_for("staff.staff_dashboard"))
+    if result == "not_pending":
         flash("Booking is not in pending status", "info")
-        return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
-
-    if booking.trek.status != "open":
+        return redirect(url_for("staff.trek_details", trek_id=trek_id))
+    if result == "trek_closed":
         flash("Cannot approve - trek is not accepting bookings", "warning")
-        return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
-
-    if booking.trek.remaining_slots() <= 0:
+        return redirect(url_for("staff.trek_details", trek_id=trek_id))
+    if result == "full":
         flash("Cannot approve - trek is fully booked", "warning")
-        return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
+        return redirect(url_for("staff.trek_details", trek_id=trek_id))
 
-    booking.status = "approved"
-    db.session.commit()
-
-    if booking.trek.remaining_slots() <= 0:
-        booking.trek.status = "close"
-        db.session.commit()
-        flash(f"All slots filled - trek closed", "info")
-
-    flash(f"Approved booking for {booking.user.name}", "success")
-    return redirect(url_for("staff.trek_details", trek_id=booking.trek_id))
+    name = booking.user.name
+    if closed:
+        flash("All slots filled - trek closed", "info")
+    flash(f"Approved booking for {name}", "success")
+    return redirect(url_for("staff.trek_details", trek_id=trek_id))
 
 @staff.route("/booking/<int:booking_id>/cancel", methods=["POST"])
 @login_required
@@ -145,18 +145,23 @@ def trek_details(trek_id):
                 for b in bookings:
                     b.status = "completed" if b.status == "approved" else "cancelled"
         else:
-            flash("Invalid status", "error")
+            flash("Invalid status", "danger")
             return redirect(url_for("staff.trek_details", trek_id=trek.id))
 
         total_slots = request.form.get("slots", "").strip()
         if not total_slots:
             flash("Mention the total slots", "warning")
             return redirect(url_for("staff.trek_details", trek_id=trek.id))
-        if int(total_slots) < 1:
-            flash("Total slots must be at least 1", "error")
+        try:
+            slots = int(total_slots)
+        except ValueError:
+            flash("Total slots must be a whole number", "danger")
+            return redirect(url_for("staff.trek_details", trek_id=trek.id))
+        if slots < 1 or slots > 1000:
+            flash("Total slots must be between 1 and 1000", "danger")
             return redirect(url_for("staff.trek_details", trek_id=trek.id))
 
-        trek.total_slots = int(total_slots)
+        trek.total_slots = slots
         db.session.commit()
-        flash(f'Updated trek', "success")
+        flash("Updated trek", "success")
         return redirect(url_for("staff.staff_dashboard"))

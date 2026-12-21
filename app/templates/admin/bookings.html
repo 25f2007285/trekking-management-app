@@ -30,16 +30,20 @@
                 <td>
                     {% if booking.status == "pending" %}
                         <form action="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-success">Approve</button>
                         </form>
                         <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                         </form>
                     {% elif booking.status == "approved" %}
                         <form action="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-success">Complete</button>
                         </form>
                         <form action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
                         </form>
                     {% endif %}

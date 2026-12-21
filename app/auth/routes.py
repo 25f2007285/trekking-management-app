@@ -1,5 +1,7 @@
 from flask import request, render_template, redirect, url_for, flash
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError
 from flask_login import login_user, login_required, logout_user, current_user
 from app import db
 from app.models import User, Staff_Profile, Address
@@ -57,7 +59,12 @@ def register():
                 )
         user.set_password(password)
         db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Username or email already in use", "danger")
+            return redirect(url_for("auth.register"))
         flash("Registered successfully", "success")
         logout_user()
         return redirect(url_for("auth.login"))
@@ -67,23 +74,21 @@ def login():
     if request.method == "GET":
         return render_template("auth/login.html")
     if request.method == "POST":
-        username = request.form.get("username").strip()
-        password = request.form.get("password")
-        if not username:
-            flash("Username should not be empty", "warning")
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not username or not password:
+            flash("Invalid username or password", "danger")
             return redirect(url_for("auth.login"))
-        if not password:
-            flash("Password should not be empty", "warning")
-            return redirect(url_for("auth.login"))
-        user = db.session.scalar(select(User).where(User.username==username))
-        if not user:
-            flash("Incorrect username", "warning")
-            return redirect(url_for("auth.register"))
-        if not user.check_password(password):
-            flash("Incorrect password", "warning")
+        user = db.session.scalar(select(User).where(User.username == username))
+        # Same message for unknown user and wrong password (no username oracle).
+        if not user or not user.check_password(password):
+            flash("Invalid username or password", "danger")
             return redirect(url_for("auth.login"))
         if user.blacklisted:
             flash("Your account has been blacklisted. Contact admin.", "warning")
+            return redirect(url_for("auth.login"))
+        if user.status != "active":
+            flash("Your account is not active. Contact the administrator.", "warning")
             return redirect(url_for("auth.login"))
         login_user(user)
         flash("Logged in", "success")
@@ -94,8 +99,8 @@ def login():
         if user.role == "staff":
             return redirect(url_for("staff.staff_dashboard"))
 
-@login_required
 @auth.route("/staff_application", methods=["GET", "POST"])
+@login_required
 def staff_application():
     if request.method == "GET":
         return render_template("auth/staff_application.html")
@@ -105,7 +110,14 @@ def staff_application():
         if not yoe:
             yoe = 0
         else:
-            yoe = int(yoe)
+            try:
+                yoe = int(yoe)
+            except ValueError:
+                flash("Years of experience must be a whole number", "danger")
+                return redirect(url_for("auth.staff_application"))
+            if yoe < 0:
+                flash("Years of experience cannot be negative", "danger")
+                return redirect(url_for("auth.staff_application"))
         emergency_contact = request.form.get("emergency_contact", "").strip()
         profile = db.session.scalar(select(Staff_Profile).where(Staff_Profile.user_id == current_user.id))
         if profile:
@@ -137,12 +149,16 @@ def profile():
             flash("Name should not be empty", "warning")
             return redirect(url_for("auth.profile"))
 
-        email_exists = db.session.scalar(
-            select(User).where(User.email == email, User.id != current_user.id)
-        )
-        if email_exists:
-            flash("Email already in use", "warning")
-            return redirect(url_for("auth.profile"))
+        # Store a blank email as NULL so several users without an email do not
+        # collide on the unique constraint (SQL treats NULLs as distinct).
+        email = email or None
+        if email:
+            email_exists = db.session.scalar(
+                select(User).where(User.email == email, User.id != current_user.id)
+            )
+            if email_exists:
+                flash("Email already in use", "danger")
+                return redirect(url_for("auth.profile"))
 
         user = db.session.scalar(select(User).where(User.id == current_user.id))
         user.name = name
@@ -171,16 +187,30 @@ def profile():
         if staff_profile:
             staff_profile.bio = request.form.get("bio", "").strip()
             yoe = request.form.get("yoe", "").strip()
-            staff_profile.yoe = int(yoe) if yoe else 0
+            if not yoe:
+                staff_profile.yoe = 0
+            else:
+                try:
+                    staff_profile.yoe = int(yoe)
+                except ValueError:
+                    db.session.rollback()
+                    flash("Years of experience must be a whole number", "danger")
+                    return redirect(url_for("auth.profile"))
             staff_profile.emergency_contact = request.form.get("emergency_contact", "").strip()
 
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Email already in use", "danger")
+            return redirect(url_for("auth.profile"))
         flash("Profile updated successfully", "success")
         return redirect(url_for("auth.profile"))
 
 
-@auth.route("/logout")
+@auth.route("/logout", methods=["POST"])
 @login_required
 def logout():
     logout_user()
+    flash("Logged out", "info")
     return redirect(url_for("auth.login"))

@@ -1,26 +1,23 @@
-from app import create_app, db
-from app.models import User
-from sqlalchemy import select
-from dotenv import load_dotenv
+"""Local development entry point and Flask CLI host.
+
+Development run:   uv run python main.py
+Production run:    uv run python wsgi.py        (waitress, see README.md)
+Database/seed:     uv run flask --app main init-db
+"""
 import os
 
-load_dotenv(dotenv_path=".env.example")
+from app import create_app
+from app.seed import init_db
 
 app = create_app()
-with app.app_context():
-    db.create_all()
-    admin = db.session.scalar(select(User).where(User.role=="admin"))
-    if not admin:
-        print("No admin exists! Creating admin from env")
-        admin = User(
-            username=os.getenv("ADMIN_USERNAME"),
-            role="admin",
-            name=os.getenv("ADMIN_NAME"),
-            status="active"
-            )
-        admin.set_password(os.getenv("ADMIN_PASSWORD"))
-        db.session.add(admin)
-        db.session.commit()
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port="5000", debug=True)
+    # Local development only: create missing tables and seed the first admin from .env.
+    with app.app_context():
+        init_db()
+    app.run(
+        host=os.getenv("FLASK_HOST", "127.0.0.1"),
+        port=int(os.getenv("FLASK_PORT", "5000")),
+        debug=app.config["DEBUG"],  # False unless FLASK_DEBUG=1 is set in the environment
+    )

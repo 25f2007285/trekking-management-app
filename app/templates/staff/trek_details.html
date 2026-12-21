@@ -17,6 +17,7 @@
 
     <h5 class="mb-3">Edit Trek</h5>
     <form action="" method="POST" class="mb-4">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
             <label for="status" class="form-label">Status</label>
             <select name="status" class="form-control">
@@ -36,13 +37,15 @@
     <h5 class="mb-3">Participants ({{ bookings|length }})</h5>
     <table class="table table-hover">
         <thead class="table-light">
-            <th>#</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Status</th>
-            <th>Action</th>
-            <th>Booked at</th>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Action</th>
+                <th>Booked at</th>
+            </tr>
         </thead>
         {% for b in bookings %}
             <tr>
@@ -54,13 +57,16 @@
                 <td>
                     {% if b.status == "pending" %}
                         <form action="{{ url_for('staff.staff_approve_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
                         </form>
                         <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                         </form>
                     {% elif b.status == "approved" %}
                         <form action="{{ url_for('staff.staff_cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                         </form>
                     {% endif %}

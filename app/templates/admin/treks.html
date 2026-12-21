@@ -29,17 +29,19 @@
 
     <table class="table table-hover">
         <thead class="table-light">
-            <th>#</th>
-            <th>Title</th>
-            <th>Difficulty</th>
-            <th>Status</th>
-            <th>Slots</th>
-            <th>Remaining</th>
-            <th>Start date</th>
-            <th>End date</th>
-            <th>Location</th>
-            <th>Created by</th>
-            <th>Actions</th>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Status</th>
+                <th>Slots</th>
+                <th>Remaining</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Location</th>
+                <th>Created by</th>
+                <th>Actions</th>
+            </tr>
         </thead>
         {% for trek in treks %}
             <tr>
@@ -57,6 +59,7 @@
                     <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                     <a href="{{ url_for('admin.trek_staff', trek_id=trek.id) }}" class="btn btn-sm btn-outline-info">Staff</a>
                     <form action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" method="POST" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>

@@ -27,14 +27,16 @@
 <div>
     <table>
         <thead>
-            <th>Title</th>
-            <th>Difficulty</th>
-            <th>Slots</th>
-            <th>Start date</th>
-            <th>End date</th>
-            <th>Location</th>
-            <th>Description</th>
-            <th></th>
+            <tr>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Slots</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Location</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
         </thead>
         {% for trek in treks %}
             <tr>
@@ -48,6 +50,7 @@
                 <td>
                     {% if trek.remaining_slots() > 0 %}
                     <form action="{{ url_for('trekker.book_trek', trek_id=trek.id) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit">Book</button>
                     </form>
                     {% else %}

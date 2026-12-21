@@ -46,6 +46,9 @@ def list_treks():
         .where(Trek.status == "open", Trek.id.notin_(booked_trek_ids), Trek.id.notin_(staff_trek_ids)))
     diff_q = request.args.get("difficulty", "").strip()
     loc_q = request.args.get("location", "").strip()
+    if diff_q and diff_q not in {"easy", "moderate", "hard", "extreme"}:
+        flash("Invalid difficulty filter", "danger")
+        return redirect(url_for("trekker.list_treks"))
     if diff_q:
         stmt = stmt.where(Trek.difficulty == diff_q)
     if loc_q:
